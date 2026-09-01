@@ -1,0 +1,10 @@
+# Configuration IDE JetBrains, propre au poste
+.idea/
+
+# Secrets d'execution : jamais dans git
+.env
+.env.*
+!.env.example
+
+# macOS
+.DS_Store
