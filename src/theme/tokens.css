@@ -1,0 +1,46 @@
+/* Jetons de docs/DIRECTION_DESIGN.md §4. La valeur ecrite dans le document est
+   la valeur implementee ici : ce fichier est la seule source de verite du CSS.
+   Aucune couleur ni aucun espacement en dur ailleurs dans le produit. */
+
+:root {
+  /* Couleur - base achromatique legerement tiedie, un seul accent */
+  --encre: #141310;
+  --texte-secondaire: #6E6A61;
+  --texte-tertiaire: #A6A196;
+  --bordure: #E2E0DB;
+  --fond-doux: #F3F2EF;
+  --fond: #FFFFFF;
+  --accent: #4F5A3F;
+  --focus: #1F4BD8;
+  --erreur: #B42318;
+
+  /* Typographie - le display ne sert qu'a trois endroits (§4) */
+  --police-corps: var(--police-systeme);
+  --police-display: var(--police-fraunces), Georgia, serif;
+  --police-systeme: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    Helvetica, Arial, sans-serif;
+
+  --taille-promesse: 34px;      --interligne-promesse: 40px;
+  --taille-tenue: 24px;         --interligne-tenue: 30px;
+  --taille-section: 20px;       --interligne-section: 26px;
+  --taille-corps: 16px;         --interligne-corps: 25px;
+  --taille-annexe: 14px;        --interligne-annexe: 21px;
+  --taille-mention: 12px;       --interligne-mention: 16px;
+
+  /* Espacement - multiples de 4, aucune valeur hors echelle */
+  --e-1: 4px;  --e-2: 8px;  --e-3: 12px; --e-4: 16px;
+  --e-6: 24px; --e-8: 32px; --e-12: 48px; --e-16: 64px;
+
+  /* Rayons */
+  --rayon-bulle: 16px;
+  --rayon-carte: 12px;
+  --rayon-controle: 8px;
+  --rayon-pastille: 999px;
+
+  /* Largeurs */
+  --largeur-conversation: 680px;
+  --largeur-dressing: 280px;
+
+  /* Zone tactile minimale (§6) */
+  --tactile: 44px;
+}

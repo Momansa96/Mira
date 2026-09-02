@@ -4,9 +4,22 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Etat du depot
 
-Le depot ne contient encore **aucun code** : uniquement `docs/`. Il n'existe donc ni script
-de build, ni linter, ni test — ils arriveront avec l'initialisation Next.js du Jour 1.
-Mettre cette section a jour au moment ou ces commandes existent, plutot que de les deviner.
+Application Next.js 16 (App Router, TypeScript, `src/`), sans framework CSS : le style
+passe par `src/theme/tokens.css` et des modules CSS.
+
+```bash
+npm run dev      # developpement local
+npm run build    # build de production, inclut le typecheck
+npm run lint     # eslint
+npx tsc --noEmit # typecheck seul
+```
+
+Pas encore de tests : ils arriveront avec le J2 si la boucle d'outils le justifie.
+
+`src/app/page.tsx` est le **banc du J1**, pas le produit : il sert a lancer la verification
+V1 depuis un navigateur reel et a eprouver le streaming. Il est remplace au J2 par le vrai
+chat, et `src/app/api/verification-boucle/route.ts` se supprime une fois la mesure consignee
+dans `docs/PROCEDURES.md`.
 
 Remote : GitHub (`Momansa96/Mira`), pas GitLab. **Mira est un side project de demonstration,
 hors perimetre Sprintalys** : le suivi de tickets GitLab de la convention §1 ne s'applique

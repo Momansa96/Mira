@@ -1,0 +1,37 @@
+@import "../theme/tokens.css";
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--fond);
+  color: var(--encre);
+  font-family: var(--police-corps);
+  /* 16px plancher : en dessous, iOS zoome a la mise au point d'un champ et
+     casse la mise en page au moment ou la personne ecrit (§4). */
+  font-size: var(--taille-corps);
+  line-height: var(--interligne-corps);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, p { margin: 0; }
+img { max-width: 100%; }
+
+a { color: var(--focus); }
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: var(--rayon-controle);
+}
+
+/* Le mouvement sert le sens, jamais l'ornement (§3) : il n'y en a que trois
+   dans tout le produit, et aucun ne doit s'imposer a qui n'en veut pas. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

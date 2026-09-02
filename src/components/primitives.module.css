@@ -1,0 +1,68 @@
+/* Primitives du J1. Toutes les valeurs viennent de theme/tokens.css : aucune
+   couleur ni aucun espacement en dur ici. */
+
+.bouton {
+  font: inherit;
+  min-height: var(--tactile);
+  padding: 0 var(--e-4);
+  border: none;
+  border-radius: var(--rayon-controle);
+  background: var(--encre);
+  color: var(--fond);
+  cursor: pointer;
+}
+.bouton:disabled { background: var(--texte-tertiaire); cursor: not-allowed; }
+
+.boutonSecondaire {
+  composes: bouton;
+  background: transparent;
+  color: var(--encre);
+  border: 1px solid var(--bordure);
+}
+
+.champ {
+  font: inherit;
+  /* Jamais sous 16px : en dessous, iOS zoome a la mise au point et casse la
+     mise en page au moment ou la personne ecrit. */
+  font-size: var(--taille-corps);
+  min-height: var(--tactile);
+  width: 100%;
+  padding: var(--e-2) var(--e-3);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-controle);
+  background: var(--fond);
+  color: var(--encre);
+}
+.champ::placeholder { color: var(--texte-tertiaire); }
+
+.pastille {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e-1);
+  padding: var(--e-1) var(--e-3);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-pastille);
+  font-size: var(--taille-annexe);
+  line-height: var(--interligne-annexe);
+  color: var(--encre);
+  background: var(--fond);
+}
+.pastilleActive { border-color: var(--accent); color: var(--accent); }
+
+/* Bulle utilisateur : fond doux, alignee a droite.
+   Mira n'a PAS de bulle (DIRECTION_DESIGN.md §5) : du texte sur le fond de la
+   page, ce qui la fait lire comme quelqu'un qui parle plutot que comme un
+   systeme qui repond. */
+.bulleUtilisateur {
+  align-self: flex-end;
+  max-width: 80%;
+  padding: var(--e-2) var(--e-4);
+  border-radius: var(--rayon-bulle);
+  background: var(--fond-doux);
+  white-space: pre-wrap;
+}
+.bulleMira {
+  align-self: flex-start;
+  max-width: 100%;
+  white-space: pre-wrap;
+}
