@@ -109,9 +109,113 @@ Parade : `Relationships: [];` sur chaque table de `src/lib/base-de-donnees.ts`, 
 
 ---
 
-## 4. A completer
+## 4. Gemini — les trois pieges qui ont coute la journee du 2 septembre 2026
 
-- **V1** — mesure de la boucle d'outils en streaming sur Vercel : en attente de H1
-  (cle Gemini) et H3 (deploiement). C'est la premiere chose a consigner ici ensuite.
+### Un identifiant de modele fige finit par renvoyer 404
+
+`gemini-2.5-flash`, ecrit en dur dans l'adaptateur, renvoyait **404** le jour meme
+ou il a ete ecrit : le modele n'est plus servi. Le produit aurait echoue a la
+premiere requete, en production, sans que rien ne l'annonce.
+
+Parade : `gemini-flash-latest`, un alias qui suit le flash courant, en tete d'une
+chaine de repli. Et `npm run modeles` avant chaque session pour voir ce que la cle
+sert reellement.
+
+### Gemini 3 exige une `thoughtSignature` sur les appels d'outil
+
+Quand le modele rend un `functionCall`, la **part** qui le porte contient une
+`thoughtSignature`. Elle doit revenir **a l'identique** dans l'historique du tour
+suivant, sinon :
+
+```
+400 Function call is missing a thought_signature in functionCall parts.
+    This is required for tools to work correctly.
+```
+
+Deux consequences non evidentes :
+
+- il faut lire `morceau.candidates[0].content.parts` et **non** le raccourci
+  `morceau.functionCalls`, qui perd la signature ;
+- l'interface neutre `AppelOutil` porte donc un champ `opaque`, jamais interprete,
+  simplement reemis. Anthropic n'en a pas besoin.
+
+### Couper la reflexion tronque les reponses, et casse les outils
+
+`thinkingConfig: { thinkingBudget: 0 }` fait gagner en latence, mais les jetons de
+reflexion se prelevent sur `maxOutputTokens` : **par defaut, le modele epuisait son
+budget a penser et ne rendait que 14 a 60 caracteres.**
+
+Mais la reflexion est **obligatoire des qu'il y a des outils** — c'est elle qui
+produit la `thoughtSignature`. Regle retenue : reflexion coupee sur un tour sans
+outil, laissee active des qu'il y en a. Certains modeles refusent en plus le
+reglage par un 400 ; on retente alors sans lui.
+
+### Les 503 « high demand » sont frequents et imprevisibles
+
+Trois modeles sur cinq en ont renvoye au moins un en quelques minutes, dont un
+apres **39 s d'attente**. Un seul modele en dur, c'est une demonstration qui meurt
+devant quelqu'un un samedi apres-midi.
+
+Parade : chaine de repli `gemini-flash-latest` → `gemini-3.8-flash` →
+`gemini-3.6-flash`, chaque tentative bornee a 25 s par un `AbortSignal.timeout`.
+Trois modeles a 25 s tiennent dans la minute d'une fonction ; un seul modele sans
+borne peut la depasser a lui seul.
+
+**Regle de correction** : on ne bascule sur le modele suivant que si **aucun
+fragment n'a encore ete diffuse**. Un fragment deja affiche chez la personne
+serait duplique par une reprise.
+
+---
+
+## 5. V1 — la boucle d'outils, mesuree en local
+
+Route de mesure : `POST /api/verification-boucle` (a supprimer une fois la mesure
+en deploye consignee).
+
+```bash
+npm run dev
+curl -s -X POST http://localhost:3000/api/verification-boucle
+```
+
+**Resultats du 2 septembre 2026, en local**, trois tirs apres un tir de chauffe :
+
+| Tir | Total | Tour 1 / 2 / 3 | Allers-retours |
+|---|---|---|---|
+| 1 | 17 973 ms | 3 028 / 4 717 / 10 227 | 2 |
+| 2 | 11 982 ms | 8 143 / 2 045 / 1 794 | 2 |
+| 3 | 10 822 ms | 6 833 / 2 186 / 1 803 | 2 |
+
+**Trois tirs sur trois reussis, deux allers-retours d'outil a chaque fois.**
+De 10,8 a 18,0 s — largement sous la minute d'une fonction Vercel.
+
+**Ce que cette mesure ne prouve pas.** Elle est locale : ni la duree maximale de
+fonction, ni le tamponnage du proxy Vercel n'y sont eprouves. La reponse a V1
+n'est acquise qu'une fois la meme mesure faite en deploye. Elle rend simplement
+l'issue favorable probable, la ou les premieres mesures de la journee la
+rendaient improbable.
+
+---
+
+## 6. Point ouvert : le streaming n'a pas paru progressif
+
+Mesure du 2 septembre, pendant une periode manifestement congestionnee : sur un
+tour sans outil, sept fragments sont arrives **dans un intervalle de 4 ms**, a
+12,65 s. Le decoupage existe, la progressivite non.
+
+Le test qui aurait separe « le fournisseur regroupe » de « le SDK regroupe » —
+un appel brut sur `?alt=sse` — a lui-meme pris un 503 apres 39 s.
+
+C'est le levier n°2 de `DIRECTION_DESIGN.md` §1 et la priorite n°2 de
+`PLAN_DEVELOPPEMENT.md` §8. **A remesurer hors congestion avant d'en conclure quoi
+que ce soit**, et a comparer avec Anthropic quand la cle sera chargee.
+
+---
+
+## 7. A completer
+
+- **V1 en deploye** — en attente de H3. C'est la mesure qui fait foi.
 - Deploiement Vercel : commandes et variables d'environnement.
-- Epreuve des cinq formulations de `enregistrer_vetement` (J2).
+- Epreuve des cinq formulations de `enregistrer_vetement` (J2). Premier signal
+  encourageant : sur `j'ai pas de beige, j'ai que du noir comme pantalon`, les
+  trois modeles testes ont appele l'outil avec
+  `{"type":"pantalon","couleur":"noir"}`.

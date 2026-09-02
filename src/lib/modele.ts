@@ -19,6 +19,13 @@ export interface AppelOutil {
   id: string;
   nom: string;
   entree: Record<string, unknown>;
+  /**
+   * Donnee opaque propre au fournisseur, a reemettre telle quelle avec le
+   * resultat de l'outil. Gemini 3 y met une `thoughtSignature` sans laquelle il
+   * refuse le tour suivant par un 400 ; Anthropic n'en a pas besoin. Le contenu
+   * ne se lit jamais ici — c'est ce qui garde l'interface neutre.
+   */
+  opaque?: unknown;
 }
 
 export interface ResultatOutil {

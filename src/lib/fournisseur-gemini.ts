@@ -3,11 +3,31 @@ import { requis } from "./env";
 import type { AppelOutil, Fournisseur, OutilDeclare, Tour } from "./modele";
 
 /**
- * Modele de conversation. A confirmer contre la liste des modeles reellement
- * servis par la cle (npm run modeles) plutot que suppose : les identifiants
- * Gemini evoluent, et un nom perime echoue a la premiere requete.
+ * Chaine de repli, essayee dans l'ordre.
+ *
+ * Le palier gratuit rend des 503 « high demand » de facon frequente et
+ * imprevisible : le 2 septembre 2026, trois modeles sur cinq en ont renvoye au
+ * moins un en quelques minutes. Un seul modele en dur, c'est une demonstration
+ * qui meurt devant quelqu'un un samedi apres-midi.
+ *
+ * `gemini-flash-latest` est un alias qui suit le flash courant : il ne peut pas
+ * disparaitre comme l'a fait gemini-2.5-flash, ecrit en dur ici et deja en 404
+ * le jour meme. Les versions figees derriere lui servent de filet si l'alias
+ * lui-meme est sature.
+ *
+ * A revoir avec `npm run modeles`.
  */
-export const MODELE = "gemini-3.8-flash";
+export const MODELES = ["gemini-flash-latest", "gemini-3.8-flash", "gemini-3.6-flash"];
+
+/** Codes sur lesquels il vaut la peine d'essayer le modele suivant. Un 400 ou
+ *  un 403 viennent de notre requete ou de la cle : reessayer ailleurs ne ferait
+ *  que masquer le vrai probleme. */
+const REESSAYABLES = new Set([429, 500, 502, 503, 504]);
+
+/** Au-dela, on passe au modele suivant plutot que d'attendre. Trois modeles a
+ *  25 s tiennent dans la minute d'une fonction Vercel ; un seul modele sans
+ *  borne peut la depasser a lui seul. */
+const DELAI_MAX_MS = 25_000;
 
 let client: GoogleGenAI | null = null;
 function sdk() {
@@ -23,14 +43,20 @@ function versContents(historique: Tour[]): Content[] {
       const parts = [];
       if (tour.texte) parts.push({ text: tour.texte });
       for (const a of tour.appels) {
-        parts.push({ functionCall: { name: a.nom, args: a.entree } });
+        // La signature de reflexion doit revenir a l'identique : sans elle,
+        // Gemini 3 refuse le tour suivant par « Function call is missing a
+        // thought_signature ». C'est ce qui cassait la boucle d'outils.
+        parts.push({
+          functionCall: { name: a.nom, args: a.entree },
+          ...(typeof a.opaque === "string" ? { thoughtSignature: a.opaque } : {}),
+        });
       }
       return { role: "model", parts };
     }
 
-    // Gemini renvoie les resultats d'outil dans un tour `user`, apparies par
-    // NOM et non par identifiant - contrairement a Anthropic. C'est la seule
-    // asperite reelle entre les deux adaptateurs.
+    // Gemini apparie les resultats d'outil par NOM et non par identifiant,
+    // contrairement a Anthropic. C'est la seule asperite reelle entre les deux
+    // adaptateurs, et la raison pour laquelle l'identifiant est synthetise.
     return {
       role: "user",
       parts: tour.resultats.map((r) => ({
@@ -48,42 +74,95 @@ function versDeclarations(outils: OutilDeclare[]): FunctionDeclaration[] {
   }));
 }
 
+function codeHttp(e: unknown): number | null {
+  const s = (e as { status?: unknown }).status;
+  if (typeof s === "number") return s;
+  const m = String((e as Error)?.message ?? "").match(/"code":\s*(\d{3})/);
+  return m ? Number(m[1]) : null;
+}
+
 export const gemini: Fournisseur = {
-  nom: `gemini/${MODELE}`,
+  nom: `gemini/${MODELES[0]}`,
 
   async repondre({ systeme, historique, outils, maxJetons = 2048 }, surTexte) {
-    const flux = await sdk().models.generateContentStream({
-      model: MODELE,
-      contents: versContents(historique),
-      config: {
-        systemInstruction: systeme,
-        maxOutputTokens: maxJetons,
-        ...(outils?.length
-          ? { tools: [{ functionDeclarations: versDeclarations(outils) }] }
-          : {}),
-      },
-    });
+    const contents = versContents(historique);
+    let derniere: unknown = null;
 
-    let texte = "";
-    const appels: AppelOutil[] = [];
+    for (const modele of MODELES) {
+      // Un fragment deja diffuse est deja affiche chez la personne : rejouer la
+      // requete sur un autre modele dupliquerait le texte a l'ecran. Passe ce
+      // point, un echec se propage au lieu de basculer.
+      let diffuse = false;
 
-    for await (const morceau of flux) {
-      const fragment = morceau.text;
-      if (fragment) {
-        texte += fragment;
-        surTexte(fragment);
-      }
-      for (const appel of morceau.functionCalls ?? []) {
-        appels.push({
-          // Gemini n'impose pas d'identifiant d'appel : on en synthetise un
-          // stable, uniquement pour satisfaire l'interface commune.
-          id: appel.id ?? `${appel.name}-${appels.length}`,
-          nom: appel.name ?? "",
-          entree: (appel.args ?? {}) as Record<string, unknown>,
-        });
+      // La reflexion se coupe pour gagner en latence : ses jetons se prelevent
+      // sur maxOutputTokens, et par defaut le modele epuisait son budget a
+      // penser en ne rendant que quelques dizaines de caracteres.
+      //
+      // Mais elle est OBLIGATOIRE des qu'il y a des outils : c'est elle qui
+      // produit la thoughtSignature que le tour suivant doit reemettre. On ne
+      // la coupe donc que sur un tour sans outil.
+      const aDesOutils = Boolean(outils?.length);
+      for (const reflexion of aDesOutils ? [true] : [false, true]) {
+        try {
+          // Chaque tentative est bornee : sans cela, un modele sature retient
+          // la boucle et la chaine de repli met plus d'une minute a rendre la
+          // main — mesure du 2 septembre 2026, tour 1 a 60,9 s.
+          const minuteur = AbortSignal.timeout(DELAI_MAX_MS);
+
+          const flux = await sdk().models.generateContentStream({
+            model: modele,
+            contents,
+            config: {
+              abortSignal: minuteur,
+              systemInstruction: systeme,
+              maxOutputTokens: maxJetons,
+              ...(reflexion ? {} : { thinkingConfig: { thinkingBudget: 0 } }),
+              ...(outils?.length
+                ? { tools: [{ functionDeclarations: versDeclarations(outils) }] }
+                : {}),
+            },
+          });
+
+          let texte = "";
+          const appels: AppelOutil[] = [];
+          for await (const morceau of flux) {
+            const fragment = morceau.text;
+            if (fragment) {
+              texte += fragment;
+              diffuse = true;
+              surTexte(fragment);
+            }
+            // On lit les parts brutes et non morceau.functionCalls : la
+            // signature de reflexion est portee par la part, pas par l'appel.
+            for (const part of morceau.candidates?.[0]?.content?.parts ?? []) {
+              if (!part.functionCall) continue;
+              appels.push({
+                id: part.functionCall.id ?? `${part.functionCall.name}-${appels.length}`,
+                nom: part.functionCall.name ?? "",
+                entree: (part.functionCall.args ?? {}) as Record<string, unknown>,
+                opaque: part.thoughtSignature,
+              });
+            }
+          }
+          return { texte, appels };
+        } catch (e) {
+          derniere = e;
+          const code = codeHttp(e);
+          if (diffuse) throw e;
+          // Un depassement de delai se traite comme une saturation.
+          const expire = (e as Error)?.name === "TimeoutError" ||
+            /aborted|timeout/i.test(String((e as Error)?.message ?? ""));
+          if (expire) break; // modele suivant
+          if (code === 400 && !reflexion && !aDesOutils) continue;
+          if (code !== null && REESSAYABLES.has(code)) break; // modele suivant
+          throw e;
+        }
       }
     }
 
-    return { texte, appels };
+    throw new Error(
+      `Aucun modele disponible (${MODELES.join(", ")}). ` +
+        `Derniere erreur : ${derniere instanceof Error ? derniere.message.split("\n")[0] : String(derniere)}`,
+    );
   },
 };
