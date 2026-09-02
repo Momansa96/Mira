@@ -4,9 +4,10 @@
  * absente pour un bug applicatif, et on chercherait au mauvais endroit.
  */
 const ACTIONS: Record<string, string> = {
-  ANTHROPIC_API_KEY: "H1 - creer la cle sur console.anthropic.com",
+  GEMINI_API_KEY: "H1 - creer la cle sur aistudio.google.com (palier gratuit)",
   SUPABASE_URL: "H2 - creer le projet Supabase",
   SUPABASE_SERVICE_KEY: "H2 - creer le projet Supabase",
+  SUPABASE_DB_URL: "H2 - chaine de connexion Postgres, page Database du projet",
 };
 
 export function requis(nom: keyof typeof ACTIONS): string {
