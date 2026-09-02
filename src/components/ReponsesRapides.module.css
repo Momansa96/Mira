@@ -1,0 +1,30 @@
+/* Elles completent le champ de saisie, elles ne le remplacent pas : une
+   interface a boutons seuls est redevenue un formulaire. */
+.rangee {
+  display: flex;
+  gap: var(--e-2);
+  /* Sur telephone, elles defilent plutot que de passer a la ligne : deux
+     lignes de pastilles mangent l'ecran au moment ou la personne veut lire la
+     tenue. */
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: var(--e-1);
+}
+.rangee::-webkit-scrollbar { display: none; }
+
+.pastille {
+  flex: 0 0 auto;
+  padding: var(--e-2) var(--e-3);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-pastille);
+  background: var(--fond);
+  font: inherit;
+  font-size: var(--taille-annexe);
+  line-height: var(--interligne-annexe);
+  color: var(--encre);
+  cursor: pointer;
+  white-space: nowrap;
+  min-height: var(--tactile);
+}
+.pastille:hover:not(:disabled) { border-color: var(--encre); }
+.pastille:disabled { color: var(--texte-tertiaire); cursor: not-allowed; }

@@ -1,0 +1,73 @@
+.ecran { display: flex; flex-direction: column; height: 100dvh; }
+
+.entete {
+  border-bottom: 1px solid var(--bordure);
+  padding: var(--e-3) var(--e-4);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--e-4);
+}
+.marque {
+  font-family: var(--police-display);
+  font-size: var(--taille-section);
+  line-height: var(--interligne-section);
+  font-weight: 400;
+}
+.lien { font-size: var(--taille-annexe); color: var(--focus); text-decoration: none; }
+
+/* Sur telephone : le dressing est un bandeau sous l'en-tete, la conversation
+   occupe tout le reste. Sur ecran large : deux colonnes, le dressing a droite. */
+.corps { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.cote {
+  border-bottom: 1px solid var(--bordure);
+  padding: var(--e-3) var(--e-4);
+  flex: 0 0 auto;
+}
+.conversation { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+
+@media (min-width: 900px) {
+  .corps { flex-direction: row-reverse; }
+  .cote {
+    width: var(--largeur-dressing);
+    border-bottom: none;
+    border-left: 1px solid var(--bordure);
+    padding: var(--e-6) var(--e-4);
+    overflow-y: auto;
+  }
+}
+
+.fil { flex: 1; overflow-y: auto; padding: var(--e-6) var(--e-4) var(--e-8); }
+.colonne {
+  max-width: var(--largeur-conversation);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-6);
+}
+
+.amorce { color: var(--texte-secondaire); max-width: 42ch; }
+.tour { display: flex; flex-direction: column; gap: var(--e-4); }
+
+.curseur {
+  display: inline-block;
+  width: 8px; height: 1em;
+  margin-left: 2px;
+  background: var(--texte-tertiaire);
+  vertical-align: text-bottom;
+  animation: clignote 1s steps(2, start) infinite;
+}
+@keyframes clignote { to { visibility: hidden; } }
+
+.attente { color: var(--texte-tertiaire); font-size: var(--taille-annexe); }
+
+.barre {
+  border-top: 1px solid var(--bordure);
+  background: var(--fond);
+  padding: var(--e-3) var(--e-4);
+  padding-bottom: max(var(--e-3), env(safe-area-inset-bottom));
+}
+.saisie { max-width: var(--largeur-conversation); margin: 0 auto; display: flex; gap: var(--e-2); }
+
+.erreur { color: var(--erreur); font-size: var(--taille-annexe); }
+.relance { display: flex; gap: var(--e-3); align-items: center; flex-wrap: wrap; }

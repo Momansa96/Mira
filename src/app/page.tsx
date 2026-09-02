@@ -1,162 +1,50 @@
-"use client";
-
-import { useCallback, useEffect, useRef, useState } from "react";
-import { CarteTenue, type Tenue } from "@/components/CarteTenue";
-import { Bouton, Bulle, Champ } from "@/components/primitives";
-import { lireFlux } from "@/hooks/lireFlux";
+import { CarteTenue } from "@/components/CarteTenue";
+import { Bulle } from "@/components/primitives";
 import styles from "./page.module.css";
 
-interface Tour {
-  de: "utilisateur" | "mira";
-  texte: string;
-  tenue?: Tenue;
-}
+/** Extrait fige, pas un appel modele : il fait comprendre le produit avant le
+ *  premier clic, et il ne consomme aucun quota. */
+const EXTRAIT = {
+  titre: "Un verre, pas un entretien",
+  style: "Smart casual",
+  ambiance: "Decontracte, net",
+  palette: ["#F2F0EB", "#141310", "#8A7F6B"],
+  pieces: [
+    { type: "t-shirt", couleur: "blanc", detail: "coupe droite", possede: false },
+    { type: "pantalon", couleur: "noir", possede: true },
+    { type: "sneakers", couleur: "blanches", detail: "propres", possede: true },
+    { type: "veste legere", detail: "pour la fin de soiree", possede: false },
+  ],
+  pourquoi:
+    "Tu es habille sans en faire trop. Le noir et le blanc ne se discutent pas, " +
+    "et la veste rattrape la fraicheur du soir.",
+};
 
-export default function Chat() {
-  const [tours, setTours] = useState<Tour[]>([]);
-  const [saisie, setSaisie] = useState("");
-  const [conversationId, setConversationId] = useState<string>();
-  const [encours, setEncours] = useState(false);
-  const [erreur, setErreur] = useState<string | null>(null);
-  const [aRelancer, setARelancer] = useState<string | null>(null);
-
-  const fil = useRef<HTMLDivElement>(null);
-  const suitLeBas = useRef(true);
-
-  // Le defilement automatique suit le bas du flux, mais s'arrete des que la
-  // personne remonte : sinon lire une tenue pendant que la suite s'ecrit
-  // devient impossible.
-  const auDefilement = useCallback(() => {
-    const el = fil.current;
-    if (!el) return;
-    suitLeBas.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
-  }, []);
-
-  useEffect(() => {
-    if (suitLeBas.current && fil.current) {
-      fil.current.scrollTop = fil.current.scrollHeight;
-    }
-  });
-
-  const majDernier = (transforme: (t: Tour) => Tour) =>
-    setTours((liste) => {
-      const copie = [...liste];
-      copie[copie.length - 1] = transforme(copie[copie.length - 1]);
-      return copie;
-    });
-
-  async function envoyer(message: string) {
-    if (!message || encours) return;
-    setSaisie("");
-    setErreur(null);
-    setARelancer(null);
-    setEncours(true);
-    suitLeBas.current = true;
-    setTours((t) => [...t, { de: "utilisateur", texte: message }, { de: "mira", texte: "" }]);
-
-    try {
-      const reponse = await fetch("/api/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message, conversationId }),
-      });
-      if (!reponse.ok) {
-        const { erreur: e } = (await reponse.json()) as { erreur?: string };
-        throw new Error(e ?? `Statut ${reponse.status}`);
-      }
-      const id = reponse.headers.get("X-Conversation");
-      if (id) setConversationId(id);
-
-      await lireFlux(reponse, (e) => {
-        if (e.type === "texte") {
-          majDernier((t) => ({ ...t, texte: t.texte + e.valeur }));
-        } else if (e.type === "look") {
-          majDernier((t) => ({ ...t, tenue: e.look as Tenue }));
-        } else if (e.type === "erreur") {
-          setErreur(e.message);
-          setARelancer(message);
-        }
-      });
-    } catch (e) {
-      setErreur(e instanceof Error ? e.message : String(e));
-      setARelancer(message);
-    } finally {
-      setEncours(false);
-      // Un tour qui n'a rien produit ne laisse pas de bulle vide a l'ecran.
-      setTours((liste) => {
-        const dernier = liste[liste.length - 1];
-        return dernier?.de === "mira" && !dernier.texte && !dernier.tenue
-          ? liste.slice(0, -1)
-          : liste;
-      });
-    }
-  }
-
-  const vide = tours.length === 0;
-
+export default function Accueil() {
   return (
-    <div className={styles.ecran}>
-      <header className={styles.entete}>
-        <p className={styles.marque}>Mira</p>
-      </header>
-
-      <div className={styles.fil} ref={fil} onScroll={auDefilement}>
-        <div className={styles.colonne}>
-          {vide && (
-            <p className={styles.amorce}>
-              Dis-moi ou tu vas et ce que tu as envie de donner comme image. Je te
-              propose une tenue, et je t&apos;explique pourquoi.
-            </p>
-          )}
-
-          {tours.map((t, i) => (
-            <div key={i} className={styles.tour}>
-              {(t.texte || t.de === "utilisateur") && (
-                <Bulle de={t.de}>
-                  {t.texte}
-                  {encours && i === tours.length - 1 && t.de === "mira" && (
-                    <span className={styles.curseur} aria-hidden="true" />
-                  )}
-                </Bulle>
-              )}
-              {t.tenue && <CarteTenue tenue={t.tenue} />}
-            </div>
-          ))}
-
-          {encours && tours[tours.length - 1]?.texte === "" && !tours[tours.length - 1]?.tenue && (
-            <p className={styles.attente} aria-live="polite">
-              Mira reflechit a ta tenue.
-            </p>
-          )}
-
-          {erreur && (
-            <div className={styles.relance}>
-              <p className={styles.erreur}>Mira n&apos;a pas pu repondre.</p>
-              {aRelancer && (
-                <Bouton variante="secondaire" onClick={() => envoyer(aRelancer)}>
-                  Relancer
-                </Bouton>
-              )}
-            </div>
-          )}
-        </div>
+    <main className={styles.page}>
+      <div>
+        <h1 className={styles.promesse}>Ton style. Tes occasions. Ton Personal Shopper IA.</h1>
+        <p className={styles.sousTitre}>
+          Tu dis ou tu vas. Mira te propose une tenue et t&apos;explique pourquoi. Elle
+          retient ce que tu as, au fil de la conversation.
+        </p>
       </div>
 
-      <div className={styles.barre}>
-        <div className={styles.saisie}>
-          <Champ
-            value={saisie}
-            onChange={(e) => setSaisie(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && envoyer(saisie.trim())}
-            placeholder="Je sors ce soir, je mets quoi ?"
-            aria-label="Ton message"
-            disabled={encours}
-          />
-          <Bouton onClick={() => envoyer(saisie.trim())} disabled={encours || !saisie.trim()}>
-            Envoyer
-          </Bouton>
-        </div>
+      <section className={styles.extrait} aria-label="Exemple de conversation">
+        <p className={styles.etiquette}>Une conversation</p>
+        <Bulle de="utilisateur">je sors boire un verre ce soir, je mets quoi ?</Bulle>
+        <Bulle de="mira">
+          Tu veux rester simple ou marquer un peu le coup ? Je pars sur simple, tu me
+          diras.
+        </Bulle>
+        <CarteTenue tenue={EXTRAIT} />
+      </section>
+
+      <div className={styles.entree}>
+        <a className={styles.bouton} href="/profil">Commencer</a>
+        <p className={styles.mention}>Pas de compte, pas d&apos;email.</p>
       </div>
-    </div>
+    </main>
   );
 }

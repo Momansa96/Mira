@@ -35,6 +35,7 @@ export interface Database {
           couleurs_evitees?: string[];
           niveau_elegance?: string | null;
           jamais_porter?: string[];
+          maj_le?: Horodate;
         };
         Update: Partial<Database["public"]["Tables"]["profils"]["Insert"]>;
         Relationships: [];

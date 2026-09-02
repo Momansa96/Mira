@@ -1,76 +1,64 @@
-/* Ecran de conversation — l'ecran du produit (DIRECTION_DESIGN.md §5). */
-
-.ecran {
+.page {
+  max-width: var(--largeur-conversation);
+  margin: 0 auto;
+  padding: var(--e-12) var(--e-4) var(--e-16);
   display: flex;
   flex-direction: column;
-  height: 100dvh;
+  gap: var(--e-12);
 }
 
-.entete {
-  border-bottom: 1px solid var(--bordure);
-  padding: var(--e-3) var(--e-4);
-}
-.marque {
+/* Alignee a gauche, pas centree sur fond pleine largeur : le neutre lit comme
+   une revue, le centre comme un gabarit. */
+.promesse {
   font-family: var(--police-display);
-  font-size: var(--taille-section);
-  line-height: var(--interligne-section);
+  font-size: var(--taille-promesse);
+  line-height: var(--interligne-promesse);
   font-weight: 400;
+  max-width: 16ch;
+  text-wrap: balance;
+}
+.sousTitre {
+  color: var(--texte-secondaire);
+  margin-top: var(--e-4);
+  max-width: 44ch;
 }
 
-.fil {
-  flex: 1;
-  overflow-y: auto;
-  padding: var(--e-6) var(--e-4) var(--e-8);
-}
-
-.colonne {
-  max-width: var(--largeur-conversation);
-  margin: 0 auto;
+/* Montrer le produit vaut mieux que le decrire, et c'est gratuit. */
+.extrait {
   display: flex;
   flex-direction: column;
-  gap: var(--e-6);
-}
-
-.amorce {
-  color: var(--texte-secondaire);
-  max-width: 42ch;
-}
-
-.tour { display: flex; flex-direction: column; gap: var(--e-4); }
-
-/* Le curseur d'ecriture. Pas de trois points animes avant le premier
-   caractere : si rien n'arrive, c'est que quelque chose ne va pas, et il faut
-   le dire plutot que d'animer le vide. */
-.curseur {
-  display: inline-block;
-  width: 8px;
-  height: 1em;
-  margin-left: 2px;
-  background: var(--texte-tertiaire);
-  vertical-align: text-bottom;
-  animation: clignote 1s steps(2, start) infinite;
-}
-@keyframes clignote { to { visibility: hidden; } }
-
-.attente {
-  color: var(--texte-tertiaire);
-  font-size: var(--taille-annexe);
-}
-
-.barre {
+  gap: var(--e-4);
+  padding: var(--e-6) 0;
   border-top: 1px solid var(--bordure);
-  background: var(--fond);
-  padding: var(--e-3) var(--e-4);
-  /* La barre reste visible quand le clavier monte : c'est le bug d'interface
-     le plus courant d'un produit de conversation. */
-  padding-bottom: max(var(--e-3), env(safe-area-inset-bottom));
+  border-bottom: 1px solid var(--bordure);
 }
-.saisie {
-  max-width: var(--largeur-conversation);
-  margin: 0 auto;
-  display: flex;
-  gap: var(--e-2);
+.etiquette {
+  color: var(--texte-tertiaire);
+  font-size: var(--taille-mention);
+  line-height: var(--interligne-mention);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
-.erreur { color: var(--erreur); font-size: var(--taille-annexe); }
-.relance { display: flex; gap: var(--e-3); align-items: center; }
+.entree { display: flex; flex-direction: column; gap: var(--e-2); align-items: flex-start; }
+.entree > a { width: 100%; }
+.mention {
+  color: var(--texte-secondaire);
+  font-size: var(--taille-mention);
+  line-height: var(--interligne-mention);
+}
+
+.bouton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tactile);
+  padding: 0 var(--e-6);
+  border-radius: var(--rayon-controle);
+  background: var(--encre);
+  color: var(--fond);
+  text-decoration: none;
+  width: 100%;
+}
+@media (min-width: 600px) { .bouton { width: auto; } .entree > a { width: auto; } }

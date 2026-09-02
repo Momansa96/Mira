@@ -15,7 +15,14 @@ const DUREE_JOURS = 30;
  * L'identifiant vient du cookie et de nulle part ailleurs : un session_id
  * accepte depuis un corps de requete laisserait lire la session de n'importe
  * qui en changeant une valeur.
+ *
+ * Pour lire sans jamais creer — depuis un composant serveur, ou poser un
+ * cookie est refuse — utiliser `sessionExistante`.
  */
+export async function sessionExistante(): Promise<string | null> {
+  return (await cookies()).get(COOKIE)?.value ?? null;
+}
+
 export async function sessionCourante(): Promise<string> {
   const jar = await cookies();
   const existante = jar.get(COOKIE)?.value;

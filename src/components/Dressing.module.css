@@ -1,0 +1,80 @@
+/* Dressing — DIRECTION_DESIGN.md §5. Voir des pastilles apparaitre en discutant
+   est la seule preuve de memoire qui se lit sans lire. */
+
+.panneau {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-3);
+}
+
+.entete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e-2);
+  width: 100%;
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: var(--encre);
+  cursor: pointer;
+  text-align: left;
+  min-height: var(--tactile);
+}
+.titre { font-size: var(--taille-annexe); font-weight: 600; }
+.compte { color: var(--texte-secondaire); font-weight: 400; }
+.chevron { color: var(--texte-tertiaire); font-size: var(--taille-mention); }
+
+.liste { display: flex; flex-wrap: wrap; gap: var(--e-2); margin: 0; padding: 0; list-style: none; }
+
+.pastille {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e-2);
+  padding: var(--e-1) var(--e-2) var(--e-1) var(--e-3);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-pastille);
+  font-size: var(--taille-annexe);
+  line-height: var(--interligne-annexe);
+  /* Une mecanique elegante ne se celebre pas : la pastille glisse en place,
+     sans notification ni compteur qui s'incremente en grand. */
+  animation: arrivee 200ms ease-out;
+}
+@keyframes arrivee {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* Le libelle « Retirer » est ecrit en toutes lettres : une icone seule sur une
+   action destructrice est proscrite (DIRECTION_DESIGN.md §4). */
+.retirer {
+  background: none;
+  border: none;
+  padding: var(--e-1) var(--e-2);
+  margin: calc(var(--e-1) * -1) 0;
+  font: inherit;
+  font-size: var(--taille-mention);
+  color: var(--texte-secondaire);
+  cursor: pointer;
+  border-radius: var(--rayon-pastille);
+}
+.retirer:hover { color: var(--erreur); }
+
+.deduit { color: var(--texte-tertiaire); font-size: var(--taille-mention); }
+
+.vide {
+  color: var(--texte-secondaire);
+  font-size: var(--taille-annexe);
+  line-height: var(--interligne-annexe);
+  max-width: 34ch;
+}
+
+/* Sur telephone, le contenu se replie derriere l'en-tete pour ne pas voler de
+   hauteur a la conversation. Sur ecran large, il est toujours ouvert. */
+.contenu.replie { display: none; }
+@media (min-width: 900px) {
+  .contenu.replie { display: block; }
+  .chevron { display: none; }
+  .entete { cursor: default; min-height: 0; }
+}
