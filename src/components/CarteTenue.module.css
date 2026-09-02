@@ -1,0 +1,74 @@
+/* Carte de tenue — DIRECTION_DESIGN.md §5. C'est l'objet qui n'existe nulle
+   part ailleurs : un paragraphe se lit comme une reponse d'IA, une carte se lit
+   comme une proposition. */
+
+.carte {
+  /* Le filet vertical accent est la seule signature visuelle du produit, et il
+     suffit. Pas d'ombre, pas de fond : la carte n'emballe pas, elle marque. */
+  border-left: 2px solid var(--accent);
+  padding: var(--e-1) 0 var(--e-2) var(--e-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-4);
+  animation: apparition 200ms ease-out;
+}
+
+@keyframes apparition {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+
+.titre {
+  font-family: var(--police-display);
+  font-size: var(--taille-tenue);
+  line-height: var(--interligne-tenue);
+  font-weight: 400;
+  text-wrap: balance;
+}
+
+.sousTitre {
+  color: var(--texte-secondaire);
+  font-size: var(--taille-annexe);
+  line-height: var(--interligne-annexe);
+  margin-top: var(--e-1);
+}
+
+.libelle {
+  color: var(--accent);
+  font-size: var(--taille-mention);
+  line-height: var(--interligne-mention);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.palette { display: flex; align-items: center; gap: var(--e-3); }
+.pastilles { display: flex; gap: var(--e-2); }
+
+.echantillon {
+  width: 20px;
+  height: 20px;
+  border-radius: var(--rayon-pastille);
+  /* Le modele rend les couleurs reelles de la tenue : une valeur tres claire
+     serait invisible sur fond blanc. On borde plutot que de corriger la
+     couleur, ce qui mentirait sur ce qui est annonce. */
+  border: 1px solid var(--bordure);
+}
+
+.pieces { display: flex; flex-direction: column; gap: var(--e-2); margin: 0; padding: 0; list-style: none; }
+.piece { display: flex; gap: var(--e-2); align-items: baseline; }
+.detail { color: var(--texte-secondaire); }
+
+.possede {
+  color: var(--accent);
+  font-size: var(--taille-mention);
+  line-height: var(--interligne-mention);
+  white-space: nowrap;
+}
+
+.pourquoi {
+  color: var(--texte-secondaire);
+  font-size: var(--taille-annexe);
+  line-height: var(--interligne-annexe);
+  max-width: 52ch;
+}

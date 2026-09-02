@@ -260,14 +260,84 @@ a comparer avec Anthropic. C'est le levier n°2 de `DIRECTION_DESIGN.md` §1.
 
 ---
 
-## 8. A completer
+## 8. J2 — l'epreuve des cinq formulations
 
+Menee le 2 septembre 2026 a travers le vrai chemin : vrai prompt systeme, vrais
+outils, vraies ecritures en base. Une seule passe scriptee plutot qu'un
+tatonnement dans l'interface — chaque essai consomme du quota (§6).
+
+| # | Formulation | Outil appele | Verdict |
+|---|---|---|---|
+| 1 | j'ai pas de beige, j'ai que du noir comme pantalon | `enregistrer_vetement({couleur:"noir",type:"pantalon"})` | attendu |
+| 2 | mes sneakers sont blanches | `enregistrer_vetement({type:"sneakers",couleur:"blanc"})` | attendu |
+| 3 | je porte jamais de chemise | `mettre_a_jour_profil({jamais_porter:["chemise"]})` | **attendu — le critere du test etait faux** |
+| 4 | j'ai un jean bleu et un jean noir | deux appels, un par piece | attendu |
+| 5 | le pantalon beige je l'ai plus | aucun | **defaut reel** |
+
+**Ecritures constatees** : 4 lignes `vetements` en `origine = 'conversation'`,
+1 ligne `profils` avec `jamais_porter = ["chemise"]`.
+
+### Le cas 3 n'etait pas un echec
+
+« je porte jamais de chemise » est une preference durable, pas une piece
+possedee : `mettre_a_jour_profil` est le bon outil. Le test comptait le
+declenchement d'`enregistrer_vetement` et aurait fait corriger un
+comportement correct. **Un critere de test mal pose fabrique une regression.**
+
+### Le cas 5 a revele deux manques
+
+Aucun outil ne permettait de **retirer** une piece. Pire : Mira a repondu
+« C'est note » alors que rien n'avait ete ecrit — exactement l'interdit de la
+convention, ne jamais confirmer ce qui n'est pas ecrit. L'interface aurait
+ensuite persiste ce mensonge en affichant un dressing inchange.
+
+Deux corrections, verifiees ensemble :
+
+- outil `oublier_vetement`, qui rend le **nombre reel de lignes supprimees** et
+  `ok:false` si rien ne correspondait — sans ce compte, le modele confirmerait
+  un retrait qui n'a rien retire ;
+- regle 5 du prompt systeme : ne jamais dire « c'est note » sans avoir appele
+  l'outil correspondant, ni si celui-ci a rendu `ok:false`.
+
+**Verification apres correction**, deux tours dans une meme session :
+
+```
+« jai un pantalon beige et une chemise blanche »
+  -> enregistrer_vetement({couleur:"beige",type:"pantalon"})
+  -> enregistrer_vetement({couleur:"blanc",type:"chemise"})
+« le pantalon beige je lai plus »
+  -> oublier_vetement({type:"pantalon",couleur:"beige"})
+  Mira : « Il te reste quoi comme bas pour aller avec la chemise blanche ? »
+```
+
+Dressing final : la chemise blanche seule. Le pantalon est parti, et Mira
+n'affirme plus rien qu'elle n'ait enregistre.
+
+---
+
+## 9. Economie de quota pendant le developpement
+
+`proposer_tenue` est un **outil terminal** : son resultat n'est pas renvoye au
+modele pour une reponse de plus. La carte porte deja tout le contenu, et faire
+reparler le modele ajouterait un troisieme appel par tour. Sur 20 requetes par
+jour et par modele, ce n'est pas une micro-optimisation, c'est un tiers du
+budget d'un tour.
+
+Regles suivies pendant le J2 :
+
+- une seule passe scriptee par epreuve, jamais de tatonnement interactif ;
+- les tests passent par le serveur local, mais consomment le meme quota que la
+  production — il n'y a pas de mode gratuit pour developper ;
+- une requete rejetee en 429 ne consomme rien : sonder le quota est gratuit.
+
+---
+
+## 10. A completer
+
+- Remesurer la progressivite du streaming en deploye sur un tour sans outil (§7).
+- Comparer avec Anthropic une fois la cle chargee.
 - Deploiement Vercel : la configuration a fonctionne du premier coup une fois le
   bon commit construit. Le premier build avait echoue sur `4ae6684`, commit
   anterieur a la fusion, ou le depot ne contenait que `docs/` — donc pas de
   `package.json`, donc « No Next.js version detected ». Ce n'etait pas un
   probleme de configuration.
-- Epreuve des cinq formulations de `enregistrer_vetement` (J2). Premier signal
-  encourageant : sur `j'ai pas de beige, j'ai que du noir comme pantalon`, les
-  trois modeles testes ont appele l'outil avec
-  `{"type":"pantalon","couleur":"noir"}`.
