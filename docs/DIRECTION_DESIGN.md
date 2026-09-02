@@ -1,303 +1,340 @@
 # Mira — Direction de design
 
-Parti pris d'interface pour le sprint MVP. Écrit depuis le contexte réel du projet
-(`PLAN_MVP.md`, `CAS_D_USAGE.md`) : une semaine de développement, un moteur gratuit lent,
-un styliste réel vendredi, des clients finaux sur téléphone qui envoient une photo de leur
-visage.
+Parti pris d'interface, ecrit depuis le contexte reel : une demonstration, un ecran
+principal qui est une conversation, des testeurs sur telephone, et un arret dimanche.
 
-Ce document tranche. Là où il laisse un choix ouvert, il le dit en §11 — ailleurs, la
-valeur écrite est la valeur à implémenter.
+Ce document tranche. La ou il laisse un choix ouvert, il le dit en §10 — ailleurs, la valeur
+ecrite est la valeur a implementer.
 
 ---
 
-## 1. Ce que le design doit résoudre
+## 1. Ce que le design doit resoudre
 
-Quatre problèmes concrets, tous propres à ce produit. Le reste n'est que du soin normal.
+Un seul probleme, et il est brutal.
 
-1. **Une marque qui n'est pas la nôtre.** La page publique porte le nom et le logo du
-   styliste. Une identité Mira affirmée à cet endroit entre en concurrence avec la sienne
-   et lui donne le sentiment de louer la vitrine de quelqu'un d'autre — exactement ce qui
-   le retiendra d'envoyer le lien (question n°2 du vendredi).
-2. **Une attente de 20 à 90 secondes.** Ce n'est pas un temps de chargement, c'est un
-   écran. Le traiter comme un détail technique est la façon la plus sûre de perdre le
-   parcours, alors même que la chaîne fonctionne.
-3. **Une photo de visage envoyée à un tiers.** La confiance se gagne avant l'envoi, en
-   quelques lignes lisibles, ou pas du tout.
-4. **Des photos de catalogue hétérogènes.** Risque n°1 du plan. L'interface ne corrigera
-   pas une mauvaise photo, mais elle peut l'éviter à la saisie et normaliser l'affichage.
+**Un chat ressemble a un chat.** Le produit sera juge en soixante secondes par quelqu'un qui
+a deja une bulle de conversation avec une IA sur son telephone. Si l'ecran ressemble a
+n'importe quelle interface de discussion, la demonstration est finie avant d'avoir commence,
+quelle que soit la qualite des conseils.
+
+Trois leviers, et trois seulement :
+
+1. **La carte de tenue.** C'est l'objet qui n'existe nulle part ailleurs. Elle doit etre
+   suffisamment dessinee pour qu'on ait envie de la montrer.
+2. **Le dressing visible.** Voir des pastilles apparaitre en discutant prouve que quelque
+   chose se construit. C'est la seule preuve de memoire qui se voit sans lire.
+3. **Le rythme.** Le streaming, l'apparition de la carte, l'arrivee d'une pastille. Une
+   interface de conversation se juge sur son tempo autant que sur sa mise en page.
+
+Le reste n'est que du soin normal.
 
 ---
 
-## 2. Deux surfaces, deux régimes
+## 2. Une seule surface
 
-C'est la décision structurante dont découle tout le reste.
+Contrairement aux versions precedentes du projet, il n'y a plus de dashboard face a une page
+publique, plus de marque tierce a menager. **Mira est chez elle**, et peut donc assumer une
+identite.
 
-| | Dashboard styliste | Page publique `/[slug]` |
+Quatre ecrans, un seul compte vraiment.
+
+| Ecran | Role | Poids |
 |---|---|---|
-| À qui elle appartient | À Mira | Au styliste |
-| Rôle | Outil de travail | Vitrine |
-| Densité | Compacte, efficace | Aérée, éditoriale |
-| Identité Mira | Assumée : nom, structure, navigation | Réduite à une mention discrète en pied de page |
-| Support de référence | Écran large | Téléphone |
-| Ce qui domine à l'écran | Le contenu et les actions | Les images des vêtements |
-
-**Conséquence directe** : la page publique est **achromatique**. Aucune couleur de marque
-Mira n'y apparaît. Les seules couleurs de l'écran sont celles du logo du styliste et de ses
-vêtements. C'est aussi ce qui rend inutile tout système de thème par tenant en V1 : rien à
-paramétrer, rien à extraire d'un logo, aucune couleur à faire cohabiter. Un gris neutre
-accueille n'importe quelle marque sans négocier.
+| Accueil | Poser la promesse, faire entrer | Il se voit une fois |
+| Profil express | Quatre questions, passables | Il doit se traverser sans y penser |
+| **Chat** | **Le produit** | **Tout le budget de conception** |
+| Mes looks | Prouver la memoire | Une grille sobre suffit |
 
 ---
 
 ## 3. Principes
 
-**Le vêtement est l'interface.** Sur la page publique, tout ce qui n'est pas une image de
-vêtement se réduit : bordures fines, pas d'ombres, pas de cartes décoratives. Le chrome
-existe pour rendre les images comparables, pas pour se faire voir.
+**Le contenu de Mira est la matiere.** Ce qui n'est pas une bulle, une carte ou une pastille
+se reduit : bordures fines, pas d'ombres portees decoratives, pas de cartes qui emballent
+des cartes. Le chrome existe pour laisser lire, pas pour se faire voir.
 
-**Ne jamais afficher ce qu'on ne sait pas.** Pas de barre de progression déterminée sur une
-génération dont on ignore l'avancement : une barre bloquée à 90 % détruit plus de confiance
-qu'un compteur honnête. Pas de « photo supprimée » avant que la suppression soit confirmée
-côté serveur.
+**Ne jamais afficher ce qu'on ne sait pas.** Pas de « Mira reflechit… » suivi de trois
+secondes de rien : le streaming commence ou il ne commence pas. Pas de piece presentee comme
+possedee si elle ne vient pas du dressing.
 
-**Chaque écran dit l'étape suivante.** Espace créé → l'URL publique et le bouton copier.
-Catalogue vide → ajouter un modèle. Résultat affiché → essayer un autre modèle. Le styliste
-doit traverser le produit sans aide (question n°1 du vendredi).
+**La sobriete est le style.** Pas de degrade, pas d'emoji, pas d'illustration decorative.
+Sur un produit de mode, le neutre lit comme une revue ; le decoratif lit comme un gabarit
+achete.
 
-**La sobriété est le style.** Pas de dégradé, pas d'émoji, pas d'illustration décorative,
-pas d'animation au-delà d'une transition de 150 ms. Sur un produit de mode, le neutre lit
-comme une galerie ; le décoratif lit comme un gabarit acheté.
+**Le mouvement sert le sens, jamais l'ornement.** Trois animations dans tout le produit :
+l'arrivee du texte en streaming, la materialisation de la carte, l'apparition d'une
+pastille. Aucune autre. Une transition de plus et l'ensemble devient bavard.
 
-**L'échec reste présentable.** Un rendu raté, un moteur endormi et un catalogue vide sont
-des états normaux de cette semaine. Ils sont dessinés, pas subis.
+**L'echec reste presentable.** Un flux coupe et un dressing vide sont des etats normaux de
+ce week-end. Ils sont dessines, pas subis.
 
 ---
 
-## 4. Système visuel
+## 4. Systeme visuel
 
 ### Couleur
 
-Palette achromatique, plus trois couleurs d'état utilisées avec parcimonie.
+Base achromatique legerement tiedie — un gris parfaitement neutre lit comme un outil, un
+gris tres legerement chaud lit comme un magazine. Un seul accent, reserve a la voix de Mira.
 
-| Rôle | Valeur | Usage |
+| Role | Valeur | Usage |
 |---|---|---|
-| Encre | `#0F0F10` | Texte principal, boutons d'action primaire |
-| Texte secondaire | `#6B6B70` | Descriptions, métadonnées, aides de saisie |
-| Texte tertiaire | `#A8A8AD` | États désactivés, texte sur fond doux |
-| Bordure | `#E4E4E7` | Séparateurs, contours de champs et de cartes |
-| Fond doux | `#F4F4F5` | Fond des images, zones de dépôt, lignes survolées |
-| Fond | `#FFFFFF` | Fond général des deux surfaces |
+| Encre | `#141310` | Texte principal, action primaire |
+| Texte secondaire | `#6E6A61` | Metadonnees, aides de saisie, justification |
+| Texte tertiaire | `#A6A196` | Etats desactives, horodatages |
+| Bordure | `#E2E0DB` | Separateurs, contours de champs et de cartes |
+| Fond doux | `#F3F2EF` | Bulle utilisateur, pastilles, lignes survolees |
+| Fond | `#FFFFFF` | Fond general |
+| **Accent Mira** | **`#4F5A3F`** | Filet de la carte de tenue, libelle de palette, pastille active |
 | Focus | `#1F4BD8` | Anneau de focus et liens, rien d'autre |
-| Erreur | `#B42318` | Messages d'échec, refus de saisie |
-| Confirmation | `#1A7F4B` | Suppression de la photo confirmée, uniquement |
+| Erreur | `#B42318` | Echecs |
 
-**L'action primaire est noire, pas colorée.** Un bouton noir sur blanc ne se dispute avec
-aucun logo de styliste et reste juste sur les deux surfaces. Le bleu est réservé au focus
-et aux liens : c'est un signal d'accessibilité, pas une couleur de marque.
+**L'action primaire est noire, pas coloree.** Un bouton d'encre sur blanc reste juste
+partout et ne se dispute avec aucune couleur de vetement affichee dans une palette.
 
-Le vert ne sert qu'à une chose : confirmer que la photo source a été supprimée. Utilisé
-partout, il ne dirait plus rien à l'endroit où il compte.
+**L'accent est un olive profond, et il ne sert qu'a signer Mira.** Trois emplacements, pas
+un de plus : le filet vertical a gauche de la carte de tenue, le libelle « Palette », l'etat
+actif d'une pastille de dressing. Un accent utilise partout ne signe plus rien. L'olive est
+choisi parce qu'il appartient au vocabulaire du textile et qu'il ne ressemble ni a un bleu
+de SaaS ni a un terracotta de gabarit.
+
+Le bleu est reserve au focus et aux liens : c'est un signal d'accessibilite, pas une couleur
+de marque.
+
+**Les pastilles de palette d'une tenue portent les vraies couleurs**, rendues par le modele
+en hexadecimal. Ce sont les seules couleurs libres de l'interface, et elles sont du contenu,
+pas du design.
 
 ### Typographie
 
-Une seule famille, pile native — aucun fichier de police à charger, aucun texte invisible
-au premier affichage sur un téléphone en 4G.
+Deux familles. Le corps reste en pile native : aucun fichier a charger pour le texte qu'on
+lit le plus, aucun texte invisible au premier affichage.
 
 ```
--apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif
+Corps    : -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif
+Display  : "Fraunces", Georgia, serif
 ```
 
-Le contraste se fait par la graisse et la taille, jamais par une seconde famille.
+**Le display ne sert qu'a trois endroits** : la promesse de l'accueil, le titre d'une carte
+de tenue, le titre de l'onglet « Mes looks ». Partout ailleurs, la pile native. C'est ce qui
+donne au produit un caractere sans le faire payer a chaque ecran — et si le chargement de la
+police pose le moindre probleme au J3, on la retire et il ne manque rien de fonctionnel.
 
-| Niveau | Taille / interligne | Graisse | Usage |
-|---|---|---|---|
-| Titre de page | 32 / 38 | 600 | Nom de marque sur la page publique |
-| Titre de section | 24 / 30 | 600 | Titres du dashboard |
-| Sous-titre | 20 / 26 | 500 | Nom d'un modèle sur sa fiche |
-| Corps | 16 / 24 | 400 | Texte courant, valeurs de champs |
-| Annexe | 14 / 20 | 400 | Descriptions, aides, métadonnées |
-| Mention | 12 / 16 | 500 | « Aperçu indicatif », pied de page |
+Fraunces est retenue pour son contraste et son axe optique : a 32 px elle a de la
+personnalite, la ou une grotesque geometrique aurait l'air d'un gabarit. Chargee en
+`display: swap`, un seul poids, un seul style.
 
-Le corps ne descend jamais sous 16 px sur mobile : en dessous, iOS zoome à la mise au point
-d'un champ et casse la mise en page.
+| Niveau | Taille / interligne | Graisse | Famille | Usage |
+|---|---|---|---|---|
+| Promesse | 34 / 40 | 400 | Display | Accueil |
+| Titre de tenue | 24 / 30 | 400 | Display | Carte de tenue |
+| Titre de section | 20 / 26 | 600 | Corps | « Mes looks », « Ton dressing » |
+| Corps | 16 / 25 | 400 | Corps | Bulles, texte courant |
+| Annexe | 14 / 21 | 400 | Corps | Justification, pieces, aides |
+| Mention | 12 / 16 | 500 | Corps | Horodatage, libelle de palette |
+
+Le corps ne descend jamais sous 16 px : en dessous, iOS zoome a la mise au point d'un champ
+et casse la mise en page — au pire moment, c'est-a-dire quand le testeur ecrit.
 
 ### Espacement, rayons, ombres
 
-- **Échelle d'espacement**, multiples de 4 : `4 · 8 · 12 · 16 · 24 · 32 · 48 · 64`. Aucune
-  valeur hors échelle.
-- **Rayons** : contrôles `8`, cartes `12`, images `4`. Les images restent presque carrées —
-  un rayon marqué sur une photo de vêtement fait application grand public, pas lookbook.
-- **Ombres** : aucune, sauf pour les surfaces flottantes (feuille de consentement, menu) :
-  `0 8px 24px rgba(15,15,16,.12)`. La hiérarchie passe par les bordures et l'espace.
-- **Largeurs maximales** : dashboard `1120px`, page publique `960px`, colonne de texte
-  `640px`.
+- **Echelle d'espacement**, multiples de 4 : `4 · 8 · 12 · 16 · 24 · 32 · 48 · 64`. Aucune
+  valeur hors echelle.
+- **Rayons** : bulles `16`, carte de tenue `12`, controles `8`, pastilles `999`.
+- **Ombres** : aucune, sauf la barre de saisie collante, qui porte un filet superieur plutot
+  qu'une ombre. La hierarchie passe par les bordures et l'espace.
+- **Largeurs maximales** : colonne de conversation `680px`, dressing `280px`.
 
-### Icônes
+### Icones
 
-Jeu d'icônes en trait, à 20 px, une seule bibliothèque (type Lucide), monochrome héritant
-de la couleur du texte. Jamais d'émoji dans l'interface. Une icône n'apparaît jamais seule
-sur une action destructrice : elle est doublée d'un libellé.
+Jeu en trait, 20 px, une seule bibliotheque (type Lucide), monochrome heritant de la couleur
+du texte. **Jamais d'emoji dans l'interface.** Une icone n'apparait jamais seule sur une
+action destructrice : elle est doublee d'un libelle.
 
 ---
 
-## 5. Écrans clés
+## 5. Les ecrans
 
-### Grille de catalogue — page publique et dashboard
+### Accueil
 
-C'est l'écran qui absorbe l'hétérogénéité des photos du styliste.
+Il a un seul travail : faire comprendre en cinq secondes et faire entrer.
 
-- Rapport de cadre **imposé, 3:4 portrait**, `object-fit: cover`, fond `#F4F4F5` sous
-  l'image. Des photos de tailles et d'orientations différentes deviennent comparables.
-- Deux colonnes sur téléphone, trois à quatre au-delà. Gouttière 16.
-- Nom du modèle sous l'image en corps 16, description en annexe 14 sur une ligne, tronquée.
-- Aucune ombre, aucune bordure autour des images : l'espace suffit à les séparer.
-- Réservation de la place avant chargement (rapport de cadre fixé côté CSS), sinon la page
-  saute pendant que les photos lourdes du styliste arrivent.
+- La promesse en display 34, sur trois lignes courtes, alignee a gauche. Pas de titre
+  centre sur fond pleine largeur.
+- **Un extrait de conversation reelle**, en dessous : une bulle utilisateur, une bulle Mira,
+  une carte de tenue miniature. Montrer le produit vaut mieux que le decrire, et c'est
+  gratuit.
+- Un bouton d'encre pleine largeur sur telephone : « Commencer ».
+- Une ligne en mention sous le bouton : « Pas de compte, pas d'email. »
 
-### Ajout d'un modèle — là où se joue le risque n°1
+### Profil express
 
-Le formulaire fait un travail que le code ne fera pas : obtenir une photo exploitable.
+Une question par ecran, jamais un formulaire defilant. Un formulaire se reporte ; une
+question se repond.
 
-- **Deux exemples visuels côte à côte, « exploitable » et « à éviter »**, affichés en
-  permanence à côté de la zone de dépôt. Une paire d'images obtient ce que trois phrases
-  n'obtiennent pas.
-- Trois règles, pas plus : vêtement à plat ou porté de face · cadré entier · fond propre.
-- Contraintes de format et de poids annoncées **avant** le dépôt, et refus explicite en cas
-  de dépassement.
-- Aperçu de la photo **telle qu'elle sera envoyée au moteur**, dans le cadre 3:4 définitif.
-- Aucun second emplacement de photo : le moteur n'en prend qu'une, l'interface ne doit pas
-  suggérer le contraire.
+- La question en titre de section, les choix en pastilles cliquables, un champ libre en
+  dessous.
+- **« Passer » visible sur chaque ecran**, en lien secondaire, jamais grise ni cache.
+- Un indicateur de progression discret, `1 / 4`, en mention. Pas de barre.
+- Le dernier ecran enchaine directement sur le chat, avec une premiere phrase de Mira deja
+  presente.
 
-### Consentement — avant l'envoi, jamais après
+### Chat — l'ecran du produit
 
-Une feuille qui monte depuis le bas sur téléphone, trois faits en corps 16 :
+**Telephone** : la conversation occupe tout. Le dressing est un bandeau horizontal escamote
+sous l'en-tete, deroulable d'un geste, qui affiche le compte (« Ton dressing · 4 pieces »).
 
-1. où part la photo, avec le sous-traitant nommé ;
-2. ce qui est conservé — le résultat ;
-3. ce qui est supprimé — la photo envoyée, après la génération.
+**Desktop** : deux colonnes, conversation `680px` centree, dressing `280px` a droite,
+colle en haut.
 
-Case **non cochée par défaut**, action d'envoi désactivée tant qu'elle ne l'est pas, lien
-vers les CGU avec leur version visible. Aucune formulation qui minimise, aucun bouton de
-refus grisé ou caché : le refus est un chemin normal qui n'envoie rien et n'écrit rien.
+- **Bulle utilisateur** : fond doux, rayon 16, alignee a droite, largeur maximale 80 %.
+- **Bulle Mira** : pas de fond, pas de bulle. Du texte, aligne a gauche, sur le fond de la
+  page. C'est ce qui la fait lire comme quelqu'un qui parle plutot que comme un systeme qui
+  repond — et ca evite l'echiquier de bulles opposees qui date immediatement une interface.
+- **Barre de saisie collante en bas**, filet superieur, champ de 44 px minimum, bouton
+  d'envoi en encre. Elle ne se cache jamais.
+- **Streaming** : le texte s'ecrit. Un curseur bloc clignotant en fin de ligne pendant
+  l'ecriture, rien d'autre. Pas de trois points animes avant le premier caractere : si rien
+  n'arrive, c'est que quelque chose ne va pas, et il faut le dire.
 
-### Attente — l'écran principal du produit
+### La carte de tenue
 
-Il occupe l'écran entier, il n'est pas une surcouche sur le catalogue.
+L'objet central. Elle apparait **apres** le texte de Mira, dans le fil, pas dans une
+surcouche.
 
-- La **photo du vêtement choisi**, en grand : elle rappelle ce qu'on attend et donne à
-  l'écran son contenu.
-- Une **ligne d'état** en langage courant, une seule à la fois : « En file, 3ᵉ sur 5 » →
-  « Génération en cours ».
-- Un **temps écoulé** au format `mm:ss` et une durée annoncée en ordre de grandeur
-  (« environ 1 minute »). Jamais de barre de progression déterminée.
-- Une **ligne de réassurance** discrète rappelant que la photo sera supprimée.
-- Animation admise : une pulsation lente sur l'image, 2 s, jamais un spinner seul.
-- L'écran doit se **retrouver à la réouverture du lien** : sur téléphone, l'utilisateur
-  changera d'application pendant l'attente.
+```
+│  UN VERRE, PAS UN ENTRETIEN          <- display 24, filet accent a gauche
+│  Smart casual · Decontracte, net
+│
+│  PALETTE   ● ● ●                     <- libelle accent 12, pastilles 20px
+│
+│  T-shirt blanc, coupe droite
+│  Pantalon noir                 (tu l'as)
+│  Sneakers blanches propres
+│  Une veste legere pour la fin de soiree
+│
+│  Pourquoi
+│  Tu es habille sans en faire trop. Le noir
+│  et le blanc ne se discutent pas, la veste
+│  rattrape la fraicheur du soir.
+```
 
-### Résultat
+- **Filet vertical accent** de 2 px sur toute la hauteur, a gauche. C'est la seule signature
+  visuelle, et elle suffit.
+- **`(tu l'as)`** en mention accent sur les pieces qui viennent du dressing. C'est le detail
+  qui fait comprendre le produit sans un mot d'explication.
+- La justification est en annexe 14, texte secondaire, sous un libelle « Pourquoi ». Elle
+  n'est jamais tronquee ni repliee : c'est ce qui distingue un conseil d'un ordre.
+- **Materialisation** : opacite et translation de 8 px, 200 ms, une seule fois. Pas de
+  rebond.
 
-- Le rendu au centre, en 3:4, sur fond doux.
-- La mention **« Aperçu indicatif »** est permanente sous l'image, en mention 12 — pas une
-  notification passagère qu'on rate.
-- Deux actions : enregistrer l'image, essayer un autre modèle. La seconde est la
-  continuation naturelle et doit être la plus visible.
-- Confirmation en vert **une fois la suppression effectuée côté serveur** : « Votre photo a
-  été supprimée. »
+### Reponses rapides
 
-### Échecs
+Sous la carte, quatre pastilles bordees, texte annexe : « Une autre proposition », « Plus
+elegant », « Plus decontracte », « Avec ce que j'ai ».
 
-Un titre en langage courant, une phrase qui dit quoi faire, une action de réessai. Jamais
-de code technique à l'écran, jamais « Oups ». Trois cas sont distingués parce que la
-conduite à tenir diffère : le moteur est indisponible (réessayer plus tard), la photo n'a
-pas été acceptée (en envoyer une autre, avec la contrainte rappelée), la génération a
-échoué (réessayer maintenant).
+Elles defilent horizontalement sur telephone plutot que de passer a la ligne : deux lignes
+de pastilles mangent l'ecran au moment ou l'utilisateur veut lire la tenue.
 
-### États vides — le premier écran réel du styliste
+**Elles ne remplacent pas le champ de saisie.** Une interface a boutons seuls est redevenue
+un formulaire.
 
-Ce sont eux que le test de vendredi éprouve, pas les écrans remplis.
+### Dressing
 
-| État | Ce qu'il doit produire |
+- Pastilles rayon plein, bordure fine, libelle « couleur + type » : « pantalon noir ».
+- Les pieces d'origine `conversation` portent la mention « note par Mira » au survol ou en
+  detail. On ne presente pas une deduction comme un fait.
+- Suppression a un geste, avec un libelle, jamais une icone seule.
+- **Apparition d'une pastille** : elle glisse en place en 200 ms. Pas de notification, pas
+  de compteur qui s'incremente en grand. Une mecanique elegante ne se celebre pas.
+- Etat vide : « Ton dressing se remplit tout seul pendant que tu discutes. » Une phrase, pas
+  un ecran d'onboarding.
+
+### Mes looks
+
+Grille de cartes de tenue en version compacte : titre display, palette, trois pieces, date.
+Deux colonnes sur telephone impossibles — une seule colonne, cartes pleine largeur.
+
+Etat vide : une phrase et un lien de retour vers le chat.
+
+### Echecs
+
+Un titre en langage courant, une phrase qui dit quoi faire, une action. Jamais de code
+technique, jamais « Oups ».
+
+| Cas | Ce qui s'affiche |
 |---|---|
-| Dashboard sans espace | Une seule action : créer son espace. Rien d'autre à l'écran. |
-| Catalogue vide | L'invitation à ajouter un premier modèle, accompagnée des deux exemples de photo. |
-| Page publique sans modèle | Marque et logo affichés, une ligne sobre indiquant que le catalogue arrive. Jamais une grille vide : c'est l'état dans lequel il enverra le lien s'il inverse deux étapes. |
-
-### En-tête de la page publique
-
-Logo à **hauteur maximale 40 px**, sur fond blanc uniquement — on ne connaît pas le fond
-des logos fournis, et une bande sombre transformerait un PNG à fond blanc en rectangle.
-Nom de marque en titre 32, description sur deux lignes maximum. Mira n'apparaît qu'en pied
-de page, en mention 12.
-
-### Connexion
-
-Écrans Clerk, ajustés aux jetons ci-dessus pour la typographie et les rayons. **Les boutons
-Apple et Google gardent leur apparence officielle** : les recolorer expose à un refus de
-l'App Store le jour où le produit y va.
+| Le flux s'est coupe | Le message reste, action « Relancer ». Aucune bulle d'erreur rouge. |
+| Le modele est indisponible | « Mira ne repond pas pour le moment. » Reessayer. |
+| Session perdue | Aucun message d'erreur. Un accueil neuf, comme une premiere visite. |
 
 ---
 
-## 6. Mobile
+## 6. Mobile d'abord
 
-La page publique est conçue pour le téléphone, ce n'est pas une adaptation.
+Le telephone n'est pas une adaptation, c'est la cible.
 
-- Zone tactile minimale **44 × 44 px**, hauteur de champ 44 px sur mobile.
-- Action principale de l'écran d'attente et de résultat accessible sans défilement.
-- Le dashboard n'est pas optimisé pour mobile mais doit rester **utilisable** : le styliste
-  ouvrira sa page publique depuis son téléphone pendant la séance de vendredi.
+- Zone tactile minimale **44 × 44 px**, hauteur de champ 44 px.
+- La barre de saisie reste visible quand le clavier monte. A eprouver sur un iPhone reel au
+  J3 : c'est le bug d'interface le plus courant d'un produit de conversation, et il ne se
+  voit pas au simulateur.
+- La derniere bulle et le debut de la carte doivent etre visibles sans defilement apres
+  l'envoi. Le defilement automatique suit le bas du flux pendant le streaming, et **s'arrete
+  des que l'utilisateur remonte** — sinon lire une tenue pendant que la suite s'ecrit devient
+  impossible.
+- Le desktop reprend la meme colonne, centree, avec le dressing en second.
 
 ---
 
-## 7. Accessibilité — minimums non négociables
+## 7. Accessibilite — minimums non negociables
 
-Contraste de 4,5:1 sur le texte courant. Libellés de champs réels, jamais un placeholder
-seul. Anneau de focus visible, 2 px `#1F4BD8`, décalé de 2 px, sur tout élément
-interactif. Texte alternatif sur les photos de vêtements, tiré du nom du modèle. État de la
-génération annoncé aux lecteurs d'écran via une région `aria-live` : sans elle, un
-utilisateur non voyant attend 90 secondes sans savoir ce qui se passe.
+Contraste de 4,5:1 sur le texte courant. Libelles de champs reels, jamais un placeholder
+seul. Anneau de focus visible, 2 px `#1F4BD8`, decale de 2 px, sur tout element interactif.
+Le flux en streaming est annonce via une region `aria-live="polite"` sur le message en cours,
+sans quoi un lecteur d'ecran ne dit rien pendant que la reponse arrive. Les pastilles de
+palette portent le nom de la couleur en texte alternatif — une pastille de couleur seule
+n'existe pas pour qui ne la voit pas.
 
 ---
 
 ## 8. Ton
 
-Vouvoiement, phrases courtes, aucune exclamation, aucun vocabulaire technique côté client
-final (ni « job », ni « file d'attente », ni « moteur »). Le produit ne promet pas un
-résultat fidèle : il montre un aperçu. Les messages d'erreur disent ce qui s'est passé puis
-ce que la personne peut faire, dans cet ordre.
+**Mira tutoie.** C'est la seule surface du projet a le faire, et c'est delibere : le
+vouvoiement d'un conseiller de mode pour une personne de 24 ans sonne comme un vendeur.
+
+Phrases courtes. Un avis assume. Aucune exclamation, aucun emoji, aucun superlatif. Elle a
+le droit de dire qu'une idee est mauvaise, jamais de flatter. Les messages systeme, eux,
+restent neutres et factuels : ils ne sont pas Mira.
 
 ---
 
-## 9. Ce qu'on ne fait pas dans ce sprint
+## 9. Ce qu'on ne fait pas
 
-Thème par tenant et couleurs de marque, mode sombre, jeu d'illustrations, animations de
-transition entre écrans, bibliothèque de composants exhaustive, écran de comparaison
-avant/après, galerie des résultats passés. Aucun de ces éléments ne fait avancer les trois
-questions du vendredi.
+Mode sombre, bibliotheque de composants exhaustive, animations de transition entre ecrans,
+avatars, indicateur de frappe anime, sons, partage, illustration de marque, page de
+reglages. Aucun ne fait avancer les soixante premieres secondes.
 
 ---
 
-## 10. Ordre d'implémentation
+## 10. Ordre d'implementation
 
-Aligné sur le calendrier du plan, pour que le design ne devienne pas une passe finale qui
-se fait couper.
+Le design n'est pas une passe finale : une passe finale se fait couper.
 
-- **J1** — jetons (couleur, typo, espacement, rayons) et primitives : bouton, champ,
-  message d'erreur. Une heure, et tout le reste de la semaine s'y raccroche.
-- **J2** — formulaires du styliste, grille de catalogue, états vides du dashboard.
-- **J3** — page publique, écran d'attente, écran de résultat. L'écran d'attente est du
-  travail de conception, pas d'habillage : il se traite le jour où la chaîne se branche.
-- **J4** — écrans d'échec, feuille de consentement, passe responsive.
+- **J1** — jetons (`theme/tokens.css`), primitives : bouton, champ, pastille, bulle. Une
+  heure, et tout le reste s'y raccroche.
+- **J2** — ecran de chat, bulles, barre de saisie, streaming. **La carte de tenue le meme
+  jour** : c'est de la conception, pas de l'habillage.
+- **J3** — dressing, reponses rapides, accueil, profil express, passe telephone reelle.
+- **J4** — « Mes looks », etats vides, etats d'echec, relecture.
 
 ---
 
 ## 11. Points ouverts
 
-- **Enregistrement du résultat sur téléphone** : téléchargement direct ou appui long sur
-  l'image. Le premier se comporte mal sur iOS selon le navigateur ; à trancher au J3, en
-  testant sur un appareil réel.
-- **Position dans la file affichée ou non** au J3 : elle a du sens à plusieurs, elle est
-  inutile voire inquiétante pour un utilisateur seul. Décision liée au point ouvert §7 de
-  `CAS_D_USAGE.md`.
-- **Deux exemples de photo à produire** pour le formulaire d'ajout : ils supposent deux
-  images libres de droit ou deux pièces du styliste, à obtenir avant le J2.
+- **Fraunces ou pile native seule.** Tranche au J3 sur un telephone reel : si la police
+  coute un saut de mise en page visible, elle saute. Le produit doit rester juste sans elle.
+- **Dressing en bandeau ou en feuille** sur telephone. Le bandeau est retenu ; la feuille
+  qui monte depuis le bas est le repli si le bandeau vole trop de hauteur.
+- **Les couleurs de palette rendues par le modele** peuvent tomber sur des valeurs illisibles
+  ou trop claires. Prevoir une bordure fine sur chaque pastille plutot qu'une correction
+  automatique, qui mentirait sur la couleur annoncee.

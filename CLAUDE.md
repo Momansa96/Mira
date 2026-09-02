@@ -4,81 +4,113 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Etat du depot
 
-Le depot ne contient encore **aucun code** : uniquement `docs/PLAN_MVP.md`, le cadrage du
-sprint. Il n'existe donc ni script de build, ni linter, ni test — ils arriveront avec
-l'initialisation Next.js du Jour 1. Mettre cette section a jour au moment ou ces commandes
-existent, plutot que de les deviner.
+Le depot ne contient encore **aucun code** : uniquement `docs/`. Il n'existe donc ni script
+de build, ni linter, ni test — ils arriveront avec l'initialisation Next.js du Jour 1.
+Mettre cette section a jour au moment ou ces commandes existent, plutot que de les deviner.
 
-Remote : GitHub (`Momansa96/Mira`), pas GitLab. **Mira est un side project hors perimetre
-Sprintalys** (le plan le dit explicitement) : le suivi de tickets GitLab de la convention
-§1 ne s'applique pas ici. Le reste des conventions Sprintalys — code, tests,
-retrocompatibilite, secrets, donnees personnelles, accord explicite avant merge — reste
-en vigueur.
+Remote : GitHub (`Momansa96/Mira`), pas GitLab. **Mira est un side project de demonstration,
+hors perimetre Sprintalys** : le suivi de tickets GitLab de la convention §1 ne s'applique
+pas ici. Le reste des conventions Sprintalys — code, tests, secrets, accord explicite avant
+merge — reste en vigueur.
 
 ## Le produit en une phrase
 
-SaaS multi-tenant ou un styliste (tenant) publie son catalogue de modeles, et ou ses
-clients finaux, **sans compte**, uploadent leur photo pour se visualiser habilles.
+Un **Personal Shopper IA conversationnel** : l'utilisateur dit ou il va, Mira lui propose
+une tenue complete et explique pourquoi, en tenant compte de son style et de ce qu'il
+possede deja.
 
-Stack : Next.js sur Vercel, Clerk (stylistes uniquement), Supabase (DB + Storage), moteur
-de try-on gratuit via un Space Hugging Face (CatVTON ou equivalent).
+Stack : Next.js sur Vercel, API Anthropic (Claude) en streaming avec outils, Supabase
+Postgres pour la persistance. **Pas de Clerk, pas de compte** : session anonyme par cookie.
+
+## Ce que ce projet est, et ce qu'il n'est pas
+
+C'est une **demonstration**, pas un produit commercial. Un testeur principal, dix au
+maximum, et **arret du systeme le dimanche**. Cette phrase gouverne tous les arbitrages :
+
+- On optimise le **premier contact**, pas la retention ni le cout a l'echelle.
+- On soigne le **chemin nominal** ; les chemins d'echec sont dessines mais pas exhaustifs.
+- Aucune fonctionnalite n'est construite pour « plus tard ». Il n'y a pas de plus tard.
+
+## Historique : deux approches abandonnees
+
+Le depot a porte deux produits differents avant celui-ci. Leurs documents ont ete
+remplaces, mais l'historique git les conserve. **Ne pas les ressusciter** :
+
+1. **SaaS multi-tenant d'essayage virtuel** (commit `ed014f0`) — un styliste publie un
+   catalogue, ses clients uploadent une photo pour se voir habilles. Tue par le J0 : voir
+   `docs/PROCEDURES.md` si la branche `chore/verification-moteur-j0` a ete versee.
+2. **Generateur de visuels marketing pour couturiers** — jamais documente, ecarte au profit
+   de l'approche actuelle.
+
+**Vocabulaire desormais interdit dans ce depot** : `tenant`, `tenant_id`, `slug`, slugs
+reserves, routing `/[slug]`, Clerk, essayage virtuel, try-on, moteur, Space Hugging Face,
+`event_id`, file d'attente en serie, executant hors Vercel, purge de photo client,
+consentement versionne. Si l'un d'eux apparait dans du code neuf, c'est une regression.
 
 ## Decisions d'architecture figees
 
-Elles sont argumentees dans `docs/PLAN_MVP.md` et dans le message du commit `ed014f0`. Ne
-pas les rouvrir sans raison neuve : chacune a ete prise contre une alternative nommee.
+Argumentees dans `docs/ARCHITECTURE.md`. Ne pas les rouvrir sans raison neuve.
 
-- **La generation est asynchrone, jamais synchrone.** Une generation prend 20 a 90 s :
-  un `client -> route Next.js -> moteur -> reponse` depasse la duree maximale d'une
-  fonction serverless Vercel et coupe au hasard. Le flux est : la route cree une ligne
-  `generations` en `en_attente` et rend son id immediatement, soumet le job, stocke
-  l'`event_id` du moteur ; le client interroge une route de statut (ou Supabase Realtime)
-  jusqu'a `termine` / `echoue`.
-- **Le front ne parle jamais a Supabase directement.** Tout passe par des routes serveur
-  Next.js utilisant la service key, qui filtrent sur le tenant resolu depuis Clerk.
-  **Pas de RLS en V1** — c'est ce qui rend l'absence de policies tenable ; toute
-  introduction d'un acces client direct casse l'isolation.
-- **Isolation multi-tenant logique** : colonne `tenant_id` sur chaque table concernee, et
-  filtrage cote serveur.
-- **Routing par slug a la racine** (`/[slug]`), pas de sous-domaine par tenant : evite le
-  DNS wildcard et le SSL.
-- **File en serie, un seul job a la fois**, avec position affichee a l'utilisateur
-  (« 3e sur 5, environ 2 min »). Un GPU gratuit ne traite qu'un job ; des appels
-  concurrents degradent tout le monde. C'est ce levier qui sauve le parcours, pas
-  l'achat de latence.
-- **Deux moteurs configures, bascule par variable d'environnement.** Un Space endormi ou
-  sature est le scenario d'incident le plus probable.
+- **Le navigateur ne parle jamais a Supabase directement.** Tout passe par des routes
+  serveur Next.js utilisant la service key, qui filtrent sur la session resolue depuis le
+  cookie. **Pas de RLS** — c'est ce qui rend l'absence de policies tenable ; introduire un
+  acces client direct casse l'isolation.
+- **Pas de compte.** L'identite est un `session_id` opaque dans un cookie httpOnly. Perdre
+  le cookie perd les donnees : c'est assume, et dit a l'ecran.
+- **La conversation est une boucle, pas un appel.** Le modele peut appeler un outil, dont le
+  resultat repart dans un second appel. Une route qui rend la main apres la premiere reponse
+  perd la tenue proposee.
+- **La tenue est produite par un outil structure, jamais parsee du texte.** C'est ce qui
+  permet la carte, la palette de couleurs et l'historique sans relire du markdown.
+- **Le profil et le dressing sont injectes dans le prompt systeme a chaque tour**, jamais
+  dans l'historique des messages : sinon ils vieillissent avec la conversation et le modele
+  raisonne sur un etat perime.
+- **Streaming obligatoire.** C'est la difference entre « ca rame » et « ca reflechit », et
+  c'est le seul levier de qualite percue qui ne coute rien.
 
 ## Modele de donnees et invariants
 
 ```
-tenants       (id, clerk_user_id, nom_marque, slug, logo_url, description, created_at)
-designs       (id, tenant_id, nom, description, photo_url, ordre, created_at)
-generations   (id, tenant_id, design_id, statut, photo_client_url, resultat_url,
-               moteur, event_id, erreur, created_at, finished_at)
-consentements (id, generation_id, version_cgu, accepte_le, origine)
+sessions       (id, cree_le, dernier_acces_le)
+profils        (session_id, styles, couleurs_aimees, couleurs_evitees,
+                niveau_elegance, jamais_porter, maj_le)
+conversations  (id, session_id, titre, cree_le)
+messages       (id, conversation_id, role, contenu, cree_le)
+vetements      (id, session_id, type, couleur, style, note, origine, cree_le)
+looks          (id, conversation_id, session_id, titre, style, ambiance,
+                palette, pieces, pourquoi, cree_le)
 ```
 
-- `generations.statut` : `en_attente`, `en_cours`, `termine`, `echoue`. Sans lui, une
-  generation perdue est indiscernable d'une generation lente.
-- `generations.erreur` porte un **message exploitable**, pas un booleen.
-- `tenants.slug` est unique **et** valide contre une liste de slugs reserves (`admin`,
-  `api`, `sign-in`, `sign-up`, `dashboard`, `_next`, `favicon.ico`...). Le routing est a
-  la racine : un styliste qui choisit « api » casse l'application.
-- `designs.photo_url` est **unique par modele** : les moteurs de try-on ne prennent qu'une
-  image de vetement en entree. Une seconde photo doublerait cout et latence pour rien.
-- `photo_client_url` est **purgee apres generation** et la colonne remise a `null`. Le
-  resultat peut survivre au sprint ; la photo source du visage, non.
-- Un consentement s'ecrit avec son horodatage **et la version des CGU** : sans version, on
-  ne sait pas a quoi la personne a consenti. Une case cochee qui n'ecrit rien n'existe pas.
+- `vetements.origine` : `conversation`, `saisie` ou `photo`. Sans elle, on ne distingue plus
+  une piece confirmee par l'utilisateur d'une piece **deduite par le modele**, qui peut se
+  tromper. C'est la colonne qui autorise a afficher « Mira a note que… » plutot qu'un fait.
+- `looks.pieces` est du `jsonb` : la structure est celle que rend l'outil, et un schema
+  rigide imposerait une migration a chaque ajustement du prompt.
+- `looks` est derive d'un message mais stocke a part. C'est ce qui rend l'historique des
+  looks possible sans reparser du texte, et ce qui permet de rouvrir un look hors de sa
+  conversation.
+- `messages.role` : `user` ou `assistant` uniquement. Les appels d'outil ne sont pas
+  persistes — leur effet l'est, dans `vetements` et `looks`.
+- Un message utilisateur s'ecrit **avant** l'appel au modele. Si le flux est interrompu, la
+  conversation garde un message utilisateur sans reponse : c'est un etat valide, l'interface
+  doit proposer de relancer.
 
-## Hors scope V1
+## Hors scope
 
-Mensurations, compte client final, modele 3D, paiement, back-office admin (ni ecran, ni
-table, ni quota), RLS Supabase, sous-domaines par tenant.
+Comptes et authentification, catalogue de stylistes, place de marche, generation d'images,
+mannequin virtuel, essayage virtuel, paiement, back-office, RLS, mode sombre, application
+native. La feuille de route « V3 a V6 » evoquee dans les echanges est une vision, pas un
+perimetre : elle n'a aucune trace dans le code.
 
 ## Documentation
 
-`docs/PLAN_MVP.md` fait foi sur le perimetre et les arbitrages. Les procedures qui ont
-reussi (duplication du Space, appel Gradio, deploiement) se consignent au fur et a mesure
-dans `docs/PROCEDURES.md` : commandes exactes, identifiants non secrets, pieges et parade.
+- `docs/PLAN_MVP.md` fait foi sur le perimetre et les arbitrages.
+- `docs/CAS_D_USAGE.md` — la persona et les parcours, avec ce que chacun ecrit en base.
+- `docs/ARCHITECTURE.md` — donnees, routes, appel modele, front. Un seul document : il n'y
+  a pas de backend separe, le decoupage back/front serait de la ceremonie.
+- `docs/DIRECTION_DESIGN.md` — jetons et ecrans. La valeur ecrite est la valeur a
+  implementer.
+- `docs/PLAN_DEVELOPPEMENT.md` — le calendrier, les actions humaines bloquantes, l'ordre de
+  coupe decide a l'avance.
+- `docs/PROCEDURES.md` — les procedures qui ont reussi, consignees au fur et a mesure :
+  commandes exactes, identifiants non secrets, pieges et parade.
