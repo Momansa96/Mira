@@ -167,54 +167,106 @@ serait duplique par une reprise.
 
 ---
 
-## 5. V1 — la boucle d'outils, mesuree en local
+## 5. V1 — REPONDUE : la boucle d'outils tient sur Vercel
 
-Route de mesure : `POST /api/verification-boucle` (a supprimer une fois la mesure
-en deploye consignee).
+Route de mesure : `POST /api/verification-boucle`, a supprimer maintenant que la
+mesure est acquise.
 
-```bash
-npm run dev
-curl -s -X POST http://localhost:3000/api/verification-boucle
+**Mesures du 2 septembre 2026 sur `https://mira-five-rosy.vercel.app`**, region
+`iad1`, trois tirs consecutifs :
+
+| Tir | HTTP | En-tetes | 1er octet | Total client | Tours serveur | Allers-retours |
+|---|---|---|---|---|---|---|
+| 1 | 200 | 6 305 ms | 6 310 ms | 9 385 ms | 5 446 / 1 906 / 1 182 | 2 |
+| 2 | 200 | 2 275 ms | 2 281 ms | 4 910 ms | 1 941 / 1 155 / 1 482 | 2 |
+| 3 | 200 | 2 130 ms | 2 139 ms | 5 026 ms | 1 811 / 1 657 / 1 236 | 2 |
+
+**Reponse : OUI, avec deux allers-retours d'outil.** La premiere branche de
+`PLAN_DEVELOPPEMENT.md` §3 s'applique, le plan se deroule tel qu'ecrit.
+
+Trois enseignements au passage :
+
+- **Le deploye est deux a trois fois plus rapide que le local** (4,6 a 8,5 s
+  cote serveur contre 10,8 a 18,0 s). La region `iad1` est bien plus proche des
+  points d'entree de l'API que la connexion du poste. Mesurer en local aurait
+  donne une reponse pessimiste et fausse.
+- **Vercel ne tamponne pas notre flux NDJSON** : l'ecart entre premier octet et
+  fin de flux est de l'ordre de 2,7 s, les evenements arrivent au fil de l'eau.
+  Les en-tetes `Cache-Control: no-transform` et `X-Accel-Buffering: no` font
+  leur travail.
+- **Supabase repond depuis Vercel** : la route `/api/chat` a rendu un en-tete
+  `X-Conversation`, donc la session a ete creee et la conversation ecrite avant
+  meme l'appel au modele.
+
+---
+
+## 6. Le quota Gemini gratuit : 20 requetes par jour et par modele
+
+C'est le chiffre structurant du projet, et il ne se decouvre qu'en lisant les
+details d'un 429 :
+
+```
+GenerateRequestsPerDayPerProjectPerModel-FreeTier = 20
 ```
 
-**Resultats du 2 septembre 2026, en local**, trois tirs apres un tir de chauffe :
+Pour l'obtenir sans consommer de quota — une requete rejetee ne coute rien :
 
-| Tir | Total | Tour 1 / 2 / 3 | Allers-retours |
-|---|---|---|---|
-| 1 | 17 973 ms | 3 028 / 4 717 / 10 227 | 2 |
-| 2 | 11 982 ms | 8 143 / 2 045 / 1 794 | 2 |
-| 3 | 10 822 ms | 6 833 / 2 186 / 1 803 | 2 |
+```bash
+node --env-file=.env.local -e '
+(async () => {
+  const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY },
+    body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: "ok" }] }], generationConfig: { maxOutputTokens: 5 } }),
+  });
+  if (r.ok) return console.log("quota disponible");
+  const j = await r.json();
+  for (const b of j.error?.details ?? [])
+    for (const v of b.violations ?? []) console.log(v.quotaId, "=", v.quotaValue);
+})();'
+```
 
-**Trois tirs sur trois reussis, deux allers-retours d'outil a chaque fois.**
-De 10,8 a 18,0 s — largement sous la minute d'une fonction Vercel.
+**Le quota est par modele.** Le budget quotidien reel est donc
+`20 x nombre de modeles utilisables`, ce qui justifie la longueur de la chaine
+de repli — six modeles, soit environ **120 requetes par jour**.
 
-**Ce que cette mesure ne prouve pas.** Elle est locale : ni la duree maximale de
-fonction, ni le tamponnage du proxy Vercel n'y sont eprouves. La reponse a V1
-n'est acquise qu'une fois la meme mesure faite en deploye. Elle rend simplement
-l'issue favorable probable, la ou les premieres mesures de la journee la
-rendaient improbable.
+### L'arithmetique de la seance du samedi
+
+| | |
+|---|---|
+| Requetes disponibles par jour | ~120 |
+| Appels modele par tour de conversation | 1 sans outil, 2 a 3 avec |
+| Tours possibles dans la journee, **tous testeurs confondus** | ~60 a 80 |
+| Dix testeurs | **6 a 8 tours chacun**, developpement compris |
+
+**Le palier gratuit ne peut pas porter la seance du samedi.** Il porte le
+developpement si l'on reste econome. C'est un plafond structurel, pas une
+congestion passagere.
+
+Etat des modeles constate le 2 septembre au soir : `gemini-2.5-flash`,
+`gemini-2.5-flash-lite` et `gemini-2.5-pro` renvoient **404**, ils ne sont plus
+servis. Les modeles 3.x et `gemma-4-31b-it` repondent.
 
 ---
 
-## 6. Point ouvert : le streaming n'a pas paru progressif
+## 7. Point ouvert : la progressivite du streaming cote modele
 
-Mesure du 2 septembre, pendant une periode manifestement congestionnee : sur un
-tour sans outil, sept fragments sont arrives **dans un intervalle de 4 ms**, a
-12,65 s. Le decoupage existe, la progressivite non.
+Tranche a moitie. **Vercel ne tamponne pas** (§5), c'est acquis. En revanche, la
+mesure du 2 septembre en local montrait sept fragments arrives dans un intervalle
+de 4 ms : c'est le fournisseur ou le SDK qui regroupe, pas notre chaine.
 
-Le test qui aurait separe « le fournisseur regroupe » de « le SDK regroupe » —
-un appel brut sur `?alt=sse` — a lui-meme pris un 503 apres 39 s.
-
-C'est le levier n°2 de `DIRECTION_DESIGN.md` §1 et la priorite n°2 de
-`PLAN_DEVELOPPEMENT.md` §8. **A remesurer hors congestion avant d'en conclure quoi
-que ce soit**, et a comparer avec Anthropic quand la cle sera chargee.
+A remesurer en deploye sur un tour **sans outil**, quand le quota le permettra, et
+a comparer avec Anthropic. C'est le levier n°2 de `DIRECTION_DESIGN.md` §1.
 
 ---
 
-## 7. A completer
+## 8. A completer
 
-- **V1 en deploye** — en attente de H3. C'est la mesure qui fait foi.
-- Deploiement Vercel : commandes et variables d'environnement.
+- Deploiement Vercel : la configuration a fonctionne du premier coup une fois le
+  bon commit construit. Le premier build avait echoue sur `4ae6684`, commit
+  anterieur a la fusion, ou le depot ne contenait que `docs/` — donc pas de
+  `package.json`, donc « No Next.js version detected ». Ce n'etait pas un
+  probleme de configuration.
 - Epreuve des cinq formulations de `enregistrer_vetement` (J2). Premier signal
   encourageant : sur `j'ai pas de beige, j'ai que du noir comme pantalon`, les
   trois modeles testes ont appele l'outil avec

@@ -5,10 +5,15 @@ import type { AppelOutil, Fournisseur, OutilDeclare, Tour } from "./modele";
 /**
  * Chaine de repli, essayee dans l'ordre.
  *
- * Le palier gratuit rend des 503 « high demand » de facon frequente et
- * imprevisible : le 2 septembre 2026, trois modeles sur cinq en ont renvoye au
- * moins un en quelques minutes. Un seul modele en dur, c'est une demonstration
- * qui meurt devant quelqu'un un samedi apres-midi.
+ * Elle sert deux causes distinctes. D'abord les 503 « high demand », frequents
+ * et imprevisibles sur le palier gratuit. Ensuite, et surtout, le quota :
+ * `GenerateRequestsPerDayPerProjectPerModel-FreeTier` vaut **20 requetes par
+ * jour et par modele**. Le budget quotidien n'est donc pas un nombre, c'est
+ * 20 x le nombre de modeles de cette liste — d'ou sa longueur, qui n'est pas de
+ * la prudence mais de l'arithmetique.
+ *
+ * Les modeles `-lite` ferment la marche : moins surs sur le declenchement
+ * spontane d'un outil, ils ne servent que quand le reste est epuise.
  *
  * `gemini-flash-latest` est un alias qui suit le flash courant : il ne peut pas
  * disparaitre comme l'a fait gemini-2.5-flash, ecrit en dur ici et deja en 404
@@ -17,7 +22,14 @@ import type { AppelOutil, Fournisseur, OutilDeclare, Tour } from "./modele";
  *
  * A revoir avec `npm run modeles`.
  */
-export const MODELES = ["gemini-flash-latest", "gemini-3.8-flash", "gemini-3.6-flash"];
+export const MODELES = [
+  "gemini-flash-latest",
+  "gemini-3.8-flash",
+  "gemini-3.7-flash",
+  "gemini-3.6-flash",
+  "gemini-3.5-flash",
+  "gemini-3.1-flash-lite",
+];
 
 /** Codes sur lesquels il vaut la peine d'essayer le modele suivant. Un 400 ou
  *  un 403 viennent de notre requete ou de la cle : reessayer ailleurs ne ferait
@@ -28,6 +40,11 @@ const REESSAYABLES = new Set([429, 500, 502, 503, 504]);
  *  25 s tiennent dans la minute d'une fonction Vercel ; un seul modele sans
  *  borne peut la depasser a lui seul. */
 const DELAI_MAX_MS = 25_000;
+
+/** Borne globale de la chaine. Six modeles a 25 s depasseraient a eux seuls la
+ *  minute d'une fonction Vercel. En pratique un modele epuise repond 429
+ *  immediatement, mais on ne parie pas la-dessus. */
+const DELAI_CHAINE_MS = 45_000;
 
 let client: GoogleGenAI | null = null;
 function sdk() {
@@ -86,9 +103,11 @@ export const gemini: Fournisseur = {
 
   async repondre({ systeme, historique, outils, maxJetons = 2048 }, surTexte) {
     const contents = versContents(historique);
+    const echeance = Date.now() + DELAI_CHAINE_MS;
     let derniere: unknown = null;
 
     for (const modele of MODELES) {
+      if (Date.now() >= echeance) break;
       // Un fragment deja diffuse est deja affiche chez la personne : rejouer la
       // requete sur un autre modele dupliquerait le texte a l'ecran. Passe ce
       // point, un echec se propage au lieu de basculer.
@@ -107,7 +126,9 @@ export const gemini: Fournisseur = {
           // Chaque tentative est bornee : sans cela, un modele sature retient
           // la boucle et la chaine de repli met plus d'une minute a rendre la
           // main — mesure du 2 septembre 2026, tour 1 a 60,9 s.
-          const minuteur = AbortSignal.timeout(DELAI_MAX_MS);
+          const minuteur = AbortSignal.timeout(
+            Math.max(1_000, Math.min(DELAI_MAX_MS, echeance - Date.now())),
+          );
 
           const flux = await sdk().models.generateContentStream({
             model: modele,
