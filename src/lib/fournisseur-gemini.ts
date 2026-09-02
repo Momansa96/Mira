@@ -7,7 +7,7 @@ import type { AppelOutil, Fournisseur, OutilDeclare, Tour } from "./modele";
  * servis par la cle (npm run modeles) plutot que suppose : les identifiants
  * Gemini evoluent, et un nom perime echoue a la premiere requete.
  */
-export const MODELE = "gemini-2.5-flash";
+export const MODELE = "gemini-3.8-flash";
 
 let client: GoogleGenAI | null = null;
 function sdk() {
