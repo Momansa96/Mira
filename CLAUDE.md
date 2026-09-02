@@ -127,6 +127,9 @@ perimetre : elle n'a aucune trace dans le code.
   coupe decide a l'avance.
 - `docs/PROCEDURES.md` — les procedures qui ont reussi, consignees au fur et a mesure :
   commandes exactes, identifiants non secrets, pieges et parade.
+- `docs/JOURNAL_DE_BORD.md` — les impasses, les hypotheses fausses et les defauts
+  resolus. L'historique git dit ce qui a change ; ce document dit pourquoi on a change
+  d'avis. A lire avant de rouvrir une decision figee.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
