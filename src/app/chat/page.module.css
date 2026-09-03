@@ -1,7 +1,10 @@
 .ecran { display: flex; flex-direction: column; height: 100dvh; }
 
-/* Sur telephone : le dressing est un bandeau sous l'en-tete, la conversation
-   occupe tout le reste. Sur ecran large : deux colonnes, le dressing a droite. */
+/* Sur telephone : la garde-robe est un bandeau sous l'en-tete, la conversation
+   occupe tout le reste. Sur ecran large : deux colonnes, la garde-robe a
+   droite. Elle reste visible pendant qu'on parle — voir une piece apparaitre
+   en discutant est la seule preuve de memoire qui se lit sans lire, et un
+   onglet separe la retirerait du seul ecran que la personne regarde. */
 .corps { flex: 1; display: flex; flex-direction: column; min-height: 0; }
 .cote {
   border-bottom: 1px solid var(--bordure);
@@ -13,7 +16,7 @@
 @media (min-width: 900px) {
   .corps { flex-direction: row-reverse; }
   .cote {
-    width: var(--largeur-dressing);
+    width: var(--largeur-garde-robe);
     border-bottom: none;
     border-left: 1px solid var(--bordure);
     padding: var(--e-6) var(--e-4);
@@ -30,8 +33,42 @@
   gap: var(--e-6);
 }
 
-.amorce { color: var(--texte-secondaire); max-width: 42ch; }
-.tour { display: flex; flex-direction: column; gap: var(--e-4); }
+.ouverture { display: flex; flex-direction: column; gap: var(--e-4); }
+.cadrages { display: flex; flex-wrap: wrap; gap: var(--e-2); padding-left: calc(var(--portrait) + var(--e-3)); }
+
+.cadrage {
+  min-height: var(--tactile);
+  padding: 0 var(--e-3);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-pastille);
+  background: var(--fond);
+  font: inherit;
+  font-size: var(--taille-annexe);
+  color: var(--texte-secondaire);
+  cursor: pointer;
+}
+.cadrage:hover { border-color: var(--accent); color: var(--accent); }
+
+/* Mira n'a pas de bulle : son portrait signe la reponse, le texte est pose sur
+   le fond de la page. C'est ce qui la fait lire comme quelqu'un qui parle
+   plutot que comme un systeme qui repond — et ca evite l'echiquier de bulles
+   opposees qui date immediatement une interface. */
+.tourMira { display: flex; flex-direction: column; gap: var(--e-4); }
+.messageMira, .reflexion { display: flex; gap: var(--e-3); align-items: flex-start; }
+.parole { white-space: pre-wrap; padding-top: var(--e-2); }
+
+/* La carte s'aligne sur le texte de Mira, pas sur le portrait : elle appartient
+   a ce qu'elle vient de dire. */
+.tourMira > article { margin-left: calc(var(--portrait) + var(--e-3)); }
+
+.reflexion .parole { color: var(--texte-secondaire); }
+/* Le portrait respire pendant l'attente. Un mouvement, tres lent, et rien
+   d'autre : c'est ce qui separe « ca reflechit » de « ca a plante ». */
+.reflexion > :first-child { animation: souffle 2.4s ease-in-out infinite; }
+@keyframes souffle {
+  0%, 100% { opacity: 1; transform: none; }
+  50%      { opacity: 0.72; transform: translateY(-2px); }
+}
 
 .curseur {
   display: inline-block;
@@ -42,8 +79,6 @@
   animation: clignote 1s steps(2, start) infinite;
 }
 @keyframes clignote { to { visibility: hidden; } }
-
-.attente { color: var(--texte-tertiaire); font-size: var(--taille-annexe); }
 
 .barre {
   border-top: 1px solid var(--bordure);

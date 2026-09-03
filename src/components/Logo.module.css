@@ -1,0 +1,16 @@
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e-2);
+  color: var(--encre);
+}
+
+.symbole { width: 26px; height: 26px; }
+
+.nom {
+  font-family: var(--police-display);
+  font-size: var(--taille-section);
+  line-height: var(--interligne-section);
+  font-weight: 400;
+  letter-spacing: 0.01em;
+}

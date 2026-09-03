@@ -15,7 +15,7 @@ const fraunces = Fraunces({
 
 export const metadata: Metadata = {
   title: "Mira",
-  description: "Ton style. Tes occasions. Ton Personal Shopper IA.",
+  description: "Ta styliste personnelle. Dis-lui ou tu vas, elle te trouve ta tenue.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

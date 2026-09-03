@@ -45,7 +45,7 @@ export async function POST(requete: Request) {
   // l'interface propose de relancer.
   await db.from("messages").insert({ conversation_id: conversationId, role: "user", contenu: message });
 
-  const [{ data: historiqueBrut }, { data: profil }, { data: dressing }] = await Promise.all([
+  const [{ data: historiqueBrut }, { data: profil }, { data: gardeRobe }] = await Promise.all([
     db.from("messages").select("role, contenu")
       .eq("conversation_id", conversationId).order("cree_le", { ascending: true }),
     db.from("profils").select("*").eq("session_id", sessionId).maybeSingle(),
@@ -53,7 +53,7 @@ export async function POST(requete: Request) {
       .eq("session_id", sessionId).order("cree_le", { ascending: true }),
   ]);
 
-  const systeme = promptSysteme(profil ?? null, dressing ?? []);
+  const systeme = promptSysteme(profil ?? null, gardeRobe ?? []);
   const historique: Tour[] = (historiqueBrut ?? []).map((m) =>
     m.role === "user"
       ? { role: "user", texte: m.contenu }

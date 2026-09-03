@@ -1,4 +1,9 @@
-import type { PieceDeTenue } from "@/lib/base-de-donnees";
+import {
+  CATEGORIES,
+  LIBELLES_CATEGORIE,
+  type Categorie,
+  type PieceDeTenue,
+} from "@/lib/base-de-donnees";
 import styles from "./CarteTenue.module.css";
 
 export interface Tenue {
@@ -14,10 +19,35 @@ export interface Tenue {
  *  invalide passerait en CSS sans erreur et peindrait un carre transparent. */
 const HEX = /^#[0-9a-f]{3,8}$/i;
 
-/** En version compacte, la carte tient dans une grille : trois pieces suffisent
- *  a reconnaitre une tenue deja vue, et la justification appartient au fil ou
- *  elle a ete donnee. */
+/** En version compacte, la carte tient dans une liste : trois pieces suffisent
+ *  a reconnaitre un look deja vu, et la justification appartient au fil ou elle
+ *  a ete donnee. */
 const PIECES_COMPACTE = 3;
+
+/**
+ * Range les pieces par categorie, dans l'ordre d'une fiche de styliste.
+ *
+ * Ce qui n'a pas de categorie n'est pas devine : les looks ecrits avant que le
+ * champ existe sortent en fin de fiche, sans libelle, exactement comme avant.
+ * Une deduction du type vers la categorie passerait le premier essai et se
+ * tromperait ensuite sans que personne le voie.
+ */
+function ranger(pieces: PieceDeTenue[]): { categorie: Categorie | null; pieces: PieceDeTenue[] }[] {
+  const groupes = CATEGORIES.map((categorie) => ({
+    categorie: categorie as Categorie | null,
+    pieces: pieces.filter((p) => p.categorie === categorie),
+  }));
+  const orphelines = pieces.filter((p) => !p.categorie || !CATEGORIES.includes(p.categorie));
+  if (orphelines.length) groupes.push({ categorie: null, pieces: orphelines });
+  return groupes.filter((g) => g.pieces.length > 0);
+}
+
+/** Le nom d'abord, la couleur ensuite : en francais l'adjectif suit le nom.
+ *  « blanc t-shirt » se lit comme une traduction automatique, et sur une fiche
+ *  de styliste c'est exactement l'impression a ne pas donner. */
+function libelle(p: PieceDeTenue): string {
+  return [p.type, p.couleur].filter(Boolean).join(" ");
+}
 
 export function CarteTenue({
   tenue,
@@ -36,8 +66,11 @@ export function CarteTenue({
   const reste = tenue.pieces.length - pieces.length;
 
   return (
-    <article className={styles.carte}>
-      <header>
+    <article className={compacte ? `${styles.carte} ${styles.compacte}` : styles.carte}>
+      <header className={styles.entete}>
+        <p className={styles.surtitre}>
+          Ton look{tenue.style ? ` — ${tenue.style}` : ""}
+        </p>
         <h3 className={styles.titre}>{tenue.titre}</h3>
         {sousTitre && <p className={styles.sousTitre}>{sousTitre}</p>}
       </header>
@@ -61,28 +94,37 @@ export function CarteTenue({
         </div>
       )}
 
-      <ul className={styles.pieces}>
-        {pieces.map((p, i) => (
-          <li key={i} className={styles.piece}>
-            <span>
-              {[p.couleur, p.type].filter(Boolean).join(" ")}
-              {p.detail && <span className={styles.detail}>, {p.detail}</span>}
-            </span>
-            {/* Le detail qui fait comprendre le produit sans un mot
-                d'explication. */}
-            {p.possede && <span className={styles.possede}>tu l&apos;as</span>}
-          </li>
+      <dl className={styles.fiche}>
+        {ranger(pieces).map((groupe) => (
+          <div key={groupe.categorie ?? "autres"} className={styles.ligne}>
+            <dt className={styles.categorie}>
+              {groupe.categorie ? LIBELLES_CATEGORIE[groupe.categorie] : ""}
+            </dt>
+            <dd className={styles.valeur}>
+              {groupe.pieces.map((p, i) => (
+                <span key={i} className={styles.piece}>
+                  {libelle(p)}
+                  {p.detail && <span className={styles.detail}>, {p.detail}</span>}
+                  {/* Le detail qui fait comprendre le produit sans un mot
+                      d'explication. */}
+                  {p.possede && <span className={styles.possede}>tu l&apos;as</span>}
+                </span>
+              ))}
+            </dd>
+          </div>
         ))}
         {reste > 0 && (
-          <li className={styles.reste}>et {reste} autre{reste > 1 ? "s" : ""}</li>
+          <div className={styles.ligne}>
+            <dt className={styles.categorie} />
+            <dd className={styles.valeur}>
+              <span className={styles.reste}>et {reste} autre{reste > 1 ? "s" : ""}</span>
+            </dd>
+          </div>
         )}
-      </ul>
+      </dl>
 
       {!compacte && tenue.pourquoi && (
-        <div>
-          <p className={styles.libelle}>Pourquoi</p>
-          <p className={styles.pourquoi}>{tenue.pourquoi}</p>
-        </div>
+        <p className={styles.pourquoi}>{tenue.pourquoi}</p>
       )}
 
       {date && <p className={styles.date}>{date}</p>}

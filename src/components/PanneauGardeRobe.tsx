@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import styles from "./Dressing.module.css";
+import styles from "./PanneauGardeRobe.module.css";
 
 export interface Piece {
   id: string;
@@ -11,7 +11,7 @@ export interface Piece {
   origine: "conversation" | "saisie" | "photo";
 }
 
-export function Dressing({
+export function PanneauGardeRobe({
   pieces,
   onRetirer,
 }: {
@@ -21,7 +21,7 @@ export function Dressing({
   const [ouvert, setOuvert] = useState(false);
 
   return (
-    <section className={styles.panneau} aria-label="Ton dressing">
+    <section className={styles.panneau} aria-label="Ma garde-robe">
       <button
         type="button"
         className={styles.entete}
@@ -29,7 +29,7 @@ export function Dressing({
         aria-expanded={ouvert}
       >
         <span className={styles.titre}>
-          Ton dressing{" "}
+          Ma garde-robe{" "}
           <span className={styles.compte}>
             · {pieces.length} {pieces.length > 1 ? "pieces" : "piece"}
           </span>
@@ -40,14 +40,14 @@ export function Dressing({
       <div className={`${styles.contenu} ${ouvert ? "" : styles.replie}`}>
         {pieces.length === 0 ? (
           <p className={styles.vide}>
-            Ton dressing se remplit tout seul pendant que tu discutes.
+            Elle se remplit toute seule pendant que tu discutes.
           </p>
         ) : (
           <ul className={styles.liste}>
             {pieces.map((p) => (
               <li key={p.id} className={styles.pastille}>
                 <span>
-                  {[p.couleur, p.type].filter(Boolean).join(" ")}
+                  {[p.type, p.couleur].filter(Boolean).join(" ")}
                   {/* On ne presente pas une deduction comme un fait. */}
                   {p.origine === "conversation" && (
                     <span className={styles.deduit}> · note par Mira</span>

@@ -2,10 +2,17 @@
 
 import styles from "./ReponsesRapides.module.css";
 
+/**
+ * Les suites d'une recommandation. Chacune est envoyee a Mira comme un message
+ * ordinaire : « J'aime ce look » n'enregistre rien et ne pretend rien
+ * enregistrer, c'est une reponse dans la conversation, a laquelle Mira reagit.
+ * Un coeur qui n'ecrit nulle part serait un mensonge que l'interface
+ * persisterait ensuite.
+ */
 const REPONSES = [
-  "Une autre proposition",
-  "Plus elegant",
-  "Plus decontracte",
+  "J'aime ce look",
+  "Modifier",
+  "Une autre idee",
   "Avec ce que j'ai",
 ];
 

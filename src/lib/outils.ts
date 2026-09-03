@@ -1,4 +1,4 @@
-import type { Database, PieceDeTenue } from "./base-de-donnees";
+import { CATEGORIES, type Database, type PieceDeTenue } from "./base-de-donnees";
 import type { AppelOutil, OutilDeclare } from "./modele";
 import { supabase } from "./supabase";
 import { tenueEnTexte } from "@/config/prompt-systeme";
@@ -37,7 +37,7 @@ export const OUTILS: OutilDeclare[] = [
   {
     nom: "oublier_vetement",
     description:
-      "Retire une piece du dressing quand la personne dit qu'elle ne l'a plus, qu'elle " +
+      "Retire une piece de la garde-robe quand la personne dit qu'elle ne l'a plus, qu'elle " +
       "l'a donnee, perdue ou jetee. « le pantalon beige je l'ai plus » declenche cet " +
       "outil. Ne l'appelle jamais pour une piece qu'elle n'a simplement pas envie de " +
       "porter ce soir.",
@@ -94,15 +94,22 @@ export const OUTILS: OutilDeclare[] = [
               type: { type: "string" },
               couleur: { type: "string" },
               detail: { type: "string", description: "coupe, matiere, longueur" },
+              categorie: {
+                type: "string",
+                enum: [...CATEGORIES],
+                description:
+                  "Ou la piece se porte. `veste` pour tout ce qui se met par-dessus " +
+                  "le haut. Une piece par categorie au maximum, sauf accessoire.",
+              },
               possede: {
                 type: "boolean",
                 description:
-                  "true UNIQUEMENT si la piece figure dans le dressing fourni. " +
+                  "true UNIQUEMENT si la piece figure dans la garde-robe fournie. " +
                   "Jamais true par confort : une piece annoncee a tort comme possedee " +
                   "est le seul mensonge qui coute la confiance.",
               },
             },
-            required: ["type", "possede"],
+            required: ["type", "possede", "categorie"],
           },
         },
         pourquoi: {
@@ -167,7 +174,7 @@ export async function executer(appel: AppelOutil, ctx: Contexte): Promise<Effet>
       // sans lui, le modele confirmerait un retrait qui n'a rien retire.
       return data.length
         ? { sortie: { ok: true, retirees: data.length } }
-        : { sortie: { ok: false, raison: "aucune piece de ce genre dans le dressing" } };
+        : { sortie: { ok: false, raison: "aucune piece de ce genre dans la garde-robe" } };
     }
 
     case "mettre_a_jour_profil": {

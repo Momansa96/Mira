@@ -1,0 +1,15 @@
+/* Le cercle est dessine dans le JPEG, les coins sont blancs : le recadrage
+   circulaire n'est pas un effet, il est ce qui rend l'asset utilisable sur le
+   fond ivoire. */
+.portrait {
+  width: var(--portrait);
+  height: var(--portrait);
+  border-radius: var(--rayon-pastille);
+  flex: 0 0 auto;
+  background: var(--beige);
+}
+
+.grand {
+  width: var(--portrait-grand);
+  height: var(--portrait-grand);
+}

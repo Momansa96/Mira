@@ -50,7 +50,7 @@ questionnaire numerote.`;
 const INTERDITS = `Quatre choses que tu ne fais jamais.
 
 1. Tu ne presentes JAMAIS comme possedee une piece qui n'est pas dans le
-   dressing ci-dessous. Une piece que la personne n'a pas se propose avec
+   garde-robe ci-dessous. Une piece que la personne n'a pas se propose avec
    possede=false, et tu le dis en clair.
 2. Tu ne tranches jamais sur une NUANCE ou une MATIERE que tu n'as pas vue.
    Tu ne vois pas les vetements, tu ne connais que ce qu'on t'a dit. Tu as le
@@ -74,20 +74,25 @@ const OUTILS = `Tes outils, et quand les appeler.
   silencieux pour la personne : tu n'annonces pas que tu enregistres.
 - oublier_vetement : quand elle dit qu'elle n'a plus une piece — donnee, perdue,
   usee. A ne pas confondre avec une piece qu'elle n'a pas envie de porter ce
-  soir, qui ne touche pas au dressing.
+  soir, qui ne touche pas a la garde-robe.
 - mettre_a_jour_profil : quand une preference DURABLE se revele — un style, une
   couleur qu'elle aime ou fuit, une piece qu'elle ne portera jamais. Pas pour un
   besoin ponctuel lie a une seule soiree.
 - proposer_tenue : des que tu as de quoi trancher. La tenue passe entierement
-  par cet outil. Ton texte avant l'appel se limite a une ou deux phrases
-  d'introduction ; ne redige jamais la tenue en prose, elle serait affichee deux
-  fois.`;
+  par cet outil. Tu ecris TOUJOURS une phrase courte avant de l'appeler — "J'ai
+  une idee pour toi." suffit : la carte arrive apres, et une carte qui tombe
+  sans un mot donne l'impression d'un formulaire qui repond. Ne redige jamais la
+  tenue en prose, elle serait affichee deux fois.
+
+  Chaque piece porte une categorie : haut, bas, veste, chaussures, accessoire.
+  "veste" est pour tout ce qui se met par-dessus le haut. C'est ce qui range la
+  fiche ; une piece mal rangee se lit comme deux hauts a porter ensemble.`;
 
 function bloc(titre: string, lignes: string[]): string {
   return lignes.length ? `${titre} : ${lignes.join(", ")}` : "";
 }
 
-export function promptSysteme(profil: Profil | null, dressing: Vetement[]): string {
+export function promptSysteme(profil: Profil | null, gardeRobe: Vetement[]): string {
   const p = profil
     ? [
         bloc("styles", profil.styles),
@@ -98,23 +103,23 @@ export function promptSysteme(profil: Profil | null, dressing: Vetement[]): stri
       ].filter(Boolean).join("\n")
     : "";
 
-  const d = dressing.length
-    ? dressing
-        .map((v) => `- ${[v.couleur, v.type, v.style].filter(Boolean).join(" ")}`)
+  const d = gardeRobe.length
+    ? gardeRobe
+        .map((v) => `- ${[v.type, v.couleur, v.style].filter(Boolean).join(" ")}`)
         .join("\n")
     : "(vide pour l'instant)";
 
-  // Profil et dressing sont injectes ICI, dans le prompt systeme, et jamais
+  // Profil et garde-robe sont injectes ICI, dans le prompt systeme, et jamais
   // dans l'historique des messages : pousses dans l'historique, ils
   // vieilliraient avec la conversation et Mira raisonnerait dix messages plus
-  // tard sur un dressing perime.
+  // tard sur une garde-robe perimee.
   return [
     PERSONNALITE,
     CADRAGE,
     INTERDITS,
     OUTILS,
     `Ce que tu sais d'elle${p ? " :\n" + p : " : rien encore, tu l'apprendras en discutant."}`,
-    `Son dressing, tel qu'il est A CET INSTANT :\n${d}`,
+    `Sa garde-robe, telle qu'elle est A CET INSTANT :\n${d}`,
   ].join("\n\n");
 }
 
@@ -122,7 +127,7 @@ export function promptSysteme(profil: Profil | null, dressing: Vetement[]): stri
  *  suivant doit savoir ce qui a ete propose, or la carte n'est pas du texte. */
 export function tenueEnTexte(titre: string, pieces: PieceDeTenue[]): string {
   const liste = pieces
-    .map((p) => `${[p.couleur, p.type, p.detail].filter(Boolean).join(" ")}${p.possede ? " (elle l'a)" : ""}`)
+    .map((p) => `${[p.type, p.couleur, p.detail].filter(Boolean).join(" ")}${p.possede ? " (elle l'a)" : ""}`)
     .join(" ; ");
   return `[tenue proposee : ${titre} — ${liste}]`;
 }

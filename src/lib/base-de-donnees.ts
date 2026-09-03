@@ -121,12 +121,42 @@ export interface Database {
   };
 }
 
-/** `possede` distingue une piece du dressing d'une piece suggeree a l'achat.
- *  Sans ce champ, Mira presente comme disponible ce qui ne l'est pas — le seul
- *  mensonge qui coute la confiance en une phrase. */
+/**
+ * Les categories d'une fiche de styliste. L'ordre de ce tableau est l'ordre
+ * d'affichage de la carte : on s'habille du haut vers le bas, l'accessoire
+ * ferme la fiche.
+ *
+ * `veste` existe en plus des quatre categories evidentes parce qu'une piece de
+ * dessus n'est pas un haut : « une veste legere pour la fin de soiree » rangee
+ * sous Haut ferait lire deux hauts a porter ensemble.
+ */
+export const CATEGORIES = ["haut", "bas", "veste", "chaussures", "accessoire"] as const;
+
+export type Categorie = (typeof CATEGORIES)[number];
+
+export const LIBELLES_CATEGORIE: Record<Categorie, string> = {
+  haut: "Haut",
+  bas: "Bas",
+  veste: "Veste",
+  chaussures: "Chaussures",
+  accessoire: "Accessoire",
+};
+
+/**
+ * `possede` distingue une piece de la garde-robe d'une piece suggeree a l'achat.
+ * Sans ce champ, Mira presente comme disponible ce qui ne l'est pas — le seul
+ * mensonge qui coute la confiance en une phrase.
+ *
+ * `categorie` est optionnelle et le restera : les looks ecrits avant son
+ * introduction n'en portent pas, et ils doivent continuer a s'afficher. La
+ * carte range ce qui est range et laisse le reste en liste, plutot que de
+ * deviner une categorie a partir du type — une deduction sur du texte libre
+ * passe le premier essai et se trompe en silence ensuite.
+ */
 export interface PieceDeTenue {
   type: string;
   couleur?: string;
   detail?: string;
   possede: boolean;
+  categorie?: Categorie;
 }

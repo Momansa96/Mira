@@ -16,9 +16,15 @@ npm run modeles  # liste les modeles reellement servis par la cle
 npm run demo     # sessions recentes ; avec un uuid, pre-remplit la demonstration
 ```
 
-Quatre ecrans : `page.tsx` (accueil), `profil/` (profil express), `chat/` (le produit),
-`looks/` (mes looks). Le banc de mesure du J1 et sa route `verification-boucle` ont ete
-retires une fois V1 repondue et consignee dans `docs/PROCEDURES.md`.
+Trois espaces plus un accueil : `page.tsx` (Mira dit bonjour), `chat/` (le produit),
+`garde-robe/`, `style/` (fiche de style + mes looks), et `style/questions/` pour le
+questionnaire express, qui n'est plus sur le chemin d'entree. Le banc de mesure du J1 et sa
+route `verification-boucle` ont ete retires une fois V1 repondue et consignee dans
+`docs/PROCEDURES.md`.
+
+**Mira est un personnage, pas un logo.** Trois portraits fixes dans `public/`, produits une
+fois et versionnes comme des icones. **Aucune image de Mira n'est generee a l'execution** —
+un visage regenere a chaque ecran serait un personnage different a chaque ecran.
 
 **Pas de tests automatises, et c'est une decision.** La boucle d'outils ne se prouve qu'en
 deploye contre un vrai modele — un test qui mocke le fournisseur prouverait l'appel, pas le
@@ -32,12 +38,17 @@ merge — reste en vigueur.
 
 ## Le produit en une phrase
 
-Un **Personal Shopper IA conversationnel** : l'utilisateur dit ou il va, Mira lui propose
+Une **conversation avec Mira, sa styliste** : l'utilisateur dit ou il va, elle lui propose
 une tenue complete et explique pourquoi, en tenant compte de son style et de ce qu'il
-possede deja.
+possede deja. Le mot d'ordre du design : **l'IA est le moteur, Mira est l'experience.**
 
-Stack : Next.js sur Vercel, API Anthropic (Claude) en streaming avec outils, Supabase
-Postgres pour la persistance. **Pas de Clerk, pas de compte** : session anonyme par cookie.
+Stack : Next.js sur Vercel, un modele en streaming avec outils (Gemini aujourd'hui,
+Anthropic prevu), Supabase Postgres pour la persistance. **Pas de Clerk, pas de compte** :
+session anonyme par cookie.
+
+**Vocabulaire du produit** : on dit « garde-robe », jamais « dressing ». Le second survit
+dans les documents historiques (`JOURNAL_DE_BORD.md`, `PLAN_DEVELOPPEMENT.md`), qui
+racontent ce qui a ete dit a l'epoque et ne se reecrivent pas.
 
 ## Ce que ce projet est, et ce qu'il n'est pas
 
@@ -79,7 +90,7 @@ Argumentees dans `docs/ARCHITECTURE.md`. Ne pas les rouvrir sans raison neuve.
   perd la tenue proposee.
 - **La tenue est produite par un outil structure, jamais parsee du texte.** C'est ce qui
   permet la carte, la palette de couleurs et l'historique sans relire du markdown.
-- **Le profil et le dressing sont injectes dans le prompt systeme a chaque tour**, jamais
+- **Le profil et la garde-robe sont injectes dans le prompt systeme a chaque tour**, jamais
   dans l'historique des messages : sinon ils vieillissent avec la conversation et le modele
   raisonne sur un etat perime.
 - **Streaming obligatoire.** C'est la difference entre « ca rame » et « ca reflechit », et

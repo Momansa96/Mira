@@ -7,8 +7,8 @@
   padding: 0 var(--e-4);
   border: none;
   border-radius: var(--rayon-controle);
-  background: var(--encre);
-  color: var(--fond);
+  background: var(--accent);
+  color: var(--ivoire);
   cursor: pointer;
 }
 .bouton:disabled { background: var(--texte-tertiaire); cursor: not-allowed; }
@@ -47,7 +47,7 @@
   color: var(--encre);
   background: var(--fond);
 }
-.pastilleActive { border-color: var(--accent); color: var(--accent); }
+.pastilleActive { border-color: var(--accent); color: var(--accent); background: var(--accent-doux); }
 
 /* Bulle utilisateur : fond doux, alignee a droite.
    Mira n'a PAS de bulle (DIRECTION_DESIGN.md §5) : du texte sur le fond de la

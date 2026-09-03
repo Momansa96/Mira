@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { Mira } from "@/components/Mira";
 import { Bouton, Champ } from "@/components/primitives";
 import styles from "./page.module.css";
 
@@ -78,7 +79,7 @@ export default function Profil() {
   async function terminer(reponsesFinales: Reponses) {
     // Un profil entierement passe n'ecrit rien : Mira doit rester utilisable
     // sans, en posant ses questions dans la conversation. On cree tout de meme
-    // la session, sinon /chat s'affiche sans cookie et le dressing y reste
+    // la session, sinon /chat s'affiche sans cookie et la garde-robe y reste
     // muet jusqu'au premier message.
     if (Object.keys(reponsesFinales).length === 0) {
       await fetch("/api/session", { method: "POST" }).catch(() => {});
@@ -117,10 +118,11 @@ export default function Profil() {
     <main className={styles.page}>
       <p className={styles.progression}>{i + 1} / {ETAPES.length}</p>
 
-      <div>
+      <div className={styles.pose}>
+        <Mira expression="neutre" decoratif />
         <h1 className={styles.question}>{etape.question}</h1>
-        <p className={styles.aide}>{etape.aide}</p>
       </div>
+      <p className={styles.aide}>{etape.aide}</p>
 
       <div className={styles.choix}>
         {etape.choix.map((c) => (

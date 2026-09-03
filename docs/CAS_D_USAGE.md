@@ -86,12 +86,12 @@ pieces, puis « Pourquoi ce choix ». Sous la carte, quatre reponses rapides.
 - **Piege** : les reponses rapides ne remplacent pas le champ de saisie, elles le
   completent. Une interface a boutons seuls redevient un formulaire.
 
-### CU-05 — Corriger Mira, et remplir le dressing sans le savoir
+### CU-05 — Corriger Mira, et remplir la garde-robe sans le savoir
 
 Ines repond : « j'ai pas de pantalon beige, j'ai que du noir ».
 
 Mira enregistre le pantalon noir, note l'absence de beige, et repropose immediatement une
-tenue ajustee. Une pastille « pantalon noir » apparait dans le dressing.
+tenue ajustee. Une pastille « pantalon noir » apparait dans la garde-robe.
 
 - **Ecrit** : une ligne `vetements` avec `origine = 'conversation'`, eventuellement une mise
   a jour de `profils`, puis un nouveau `looks`.
@@ -106,15 +106,15 @@ tenue ajustee. Une pastille « pantalon noir » apparait dans le dressing.
 
 Quelques echanges plus tard : « fais-moi un look avec ce que j'ai deja ».
 
-Mira compose uniquement a partir des lignes `vetements` de la session. Si le dressing est
+Mira compose uniquement a partir des lignes `vetements` de la session. Si la garde-robe est
 trop maigre, elle le dit franchement et propose de completer avec une piece a acheter,
 clairement identifiee comme telle.
 
 - **Ecrit** : une ligne `looks` dont les pieces referencent des `vetements` existants.
-- **Point critique** : ne **jamais** inventer une piece absente du dressing en la presentant
+- **Point critique** : ne **jamais** inventer une piece absente de la garde-robe en la presentant
   comme possedee. C'est la seule facon de perdre la confiance en une phrase.
-- **Piege** : le dressing est injecte dans le prompt systeme a chaque tour, pas dans
-  l'historique. Sinon Mira raisonne sur le dressing tel qu'il etait dix messages plus tot.
+- **Piege** : la garde-robe est injecte dans le prompt systeme a chaque tour, pas dans
+  l'historique. Sinon Mira raisonne sur la garde-robe tel qu'il etait dix messages plus tot.
 
 ### CU-07 — Retrouver ses looks
 
@@ -127,7 +127,7 @@ en rouvrir une et relancer une conversation a partir d'elle.
 
 ### CU-08 — Revenir plus tard
 
-Ines rouvre le lien le lendemain. Le cookie la retrouve : son profil, son dressing et ses
+Ines rouvre le lien le lendemain. Le cookie la retrouve : son profil, son garde-robe et ses
 looks sont la.
 
 - **Ecrit** : `sessions.dernier_acces_le`.
@@ -147,7 +147,7 @@ looks sont la.
 | Premier message | `conversations`, `messages` | Sa bulle, puis la reponse en streaming |
 | Cadrage | `messages` | Une ou deux questions de Mira |
 | Proposition | `looks`, `messages` | La carte de tenue et les reponses rapides |
-| Correction | `vetements`, parfois `profils`, `looks` | La pastille dans le dressing, la tenue ajustee |
+| Correction | `vetements`, parfois `profils`, `looks` | La pastille dans la garde-robe, la tenue ajustee |
 | Retour | `sessions.dernier_acces_le` | Tout est encore la |
 
 ---
@@ -167,5 +167,5 @@ n'existe, et aucun bouton ne doit les suggerer.
 - **Le titre des conversations.** Genere par le modele ou derive du premier message ? La
   seconde option est gratuite et suffit tant qu'il n'y a qu'une poignee de conversations.
   A trancher au J3.
-- **La suppression d'un vetement mal deduit.** Prevue dans le dressing ; reste a decider si
+- **La suppression d'un vetement mal deduit.** Prevue dans la garde-robe ; reste a decider si
   Mira en est informee dans le tour suivant, ou si la disparition silencieuse suffit.

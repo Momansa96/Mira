@@ -1,5 +1,7 @@
+/* La largeur reprend celle du portrait et du bouton de l'accueil : une question
+   se lit sur une colonne etroite, jamais sur toute la page. */
 .page {
-  max-width: 480px;
+  max-width: 420px;
   margin: 0 auto;
   padding: var(--e-8) var(--e-4) var(--e-16);
   min-height: 100dvh;
@@ -17,10 +19,13 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* La question est posee par Mira : elle porte donc le display, comme tout ce
+   qui est sa parole. */
 .question {
-  font-size: var(--taille-section);
-  line-height: var(--interligne-section);
-  font-weight: 600;
+  font-family: var(--police-display);
+  font-size: var(--taille-tenue);
+  line-height: var(--interligne-tenue);
+  font-weight: 400;
   text-wrap: balance;
 }
 .aide { color: var(--texte-secondaire); font-size: var(--taille-annexe); }
@@ -37,12 +42,14 @@
   cursor: pointer;
   min-height: var(--tactile);
 }
-.pastilleChoisie { border-color: var(--accent); color: var(--accent); }
+.pastilleChoisie { border-color: var(--accent); color: var(--accent); background: var(--accent-doux); }
 
 .bas { margin-top: auto; display: flex; flex-direction: column; gap: var(--e-4); }
 .actions { display: flex; align-items: center; gap: var(--e-4); }
 
 /* Visible sur chaque ecran, jamais grise ni cache : le refus est un chemin
    normal (CAS_D_USAGE.md CU-02). */
-.passer { color: var(--focus); background: none; border: none; font: inherit; cursor: pointer; padding: var(--e-2); }
+.passer { color: var(--texte-secondaire); background: none; border: none; font: inherit; cursor: pointer; padding: var(--e-2); }
 .erreur { color: var(--erreur); font-size: var(--taille-annexe); }
+
+.pose { display: flex; gap: var(--e-3); align-items: flex-start; }

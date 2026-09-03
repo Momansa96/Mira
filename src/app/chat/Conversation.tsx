@@ -2,8 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CarteTenue, type Tenue } from "@/components/CarteTenue";
-import { Dressing, type Piece } from "@/components/Dressing";
+import { PanneauGardeRobe, type Piece } from "@/components/PanneauGardeRobe";
 import { Entete } from "@/components/Entete";
+import { Mira } from "@/components/Mira";
 import { ReponsesRapides } from "@/components/ReponsesRapides";
 import { Bouton, Bulle, Champ } from "@/components/primitives";
 import { lireFlux } from "@/hooks/lireFlux";
@@ -15,9 +16,13 @@ interface Tour {
   tenue?: Tenue;
 }
 
-/** Outils dont l'effet se voit dans le dressing : le flux les annonce, inutile
- *  de sonder une route a intervalle regulier pour s'en apercevoir. */
-const TOUCHENT_LE_DRESSING = new Set(["enregistrer_vetement", "oublier_vetement"]);
+/** Outils dont l'effet se voit dans la garde-robe : le flux les annonce,
+ *  inutile de sonder une route a intervalle regulier pour s'en apercevoir. */
+const TOUCHENT_LA_GARDE_ROBE = new Set(["enregistrer_vetement", "oublier_vetement"]);
+
+/** Les cadrages proposes tant que la conversation n'a pas commence. Ils ne
+ *  remplacent pas le champ : une interface a boutons seuls est un formulaire. */
+const CADRAGES = ["Elegant", "Decontracte", "Streetwear", "Je ne sais pas"];
 
 /**
  * Les deux echecs de DIRECTION_DESIGN.md §5, distingues par ce que la personne
@@ -36,18 +41,26 @@ const ECHECS = {
   },
   indisponible: {
     titre: "Mira ne repond pas pour le moment.",
-    aide: "Le modele est parfois surcharge quelques secondes.",
+    aide: "Ca lui arrive quand elle est trop sollicitee. Reessaie dans un instant.",
     action: "Reessayer",
   },
 } as const;
 
 type Echec = keyof typeof ECHECS;
 
-export function Conversation({ piecesInitiales }: { piecesInitiales: Piece[] }) {
+export function Conversation({
+  piecesInitiales,
+  messageInitial,
+}: {
+  piecesInitiales: Piece[];
+  /** Suggestion choisie sur l'accueil : la conversation demarre dessus plutot
+   *  que sur un champ vide, qui est le vrai point d'abandon. */
+  messageInitial?: string;
+}) {
   const [tours, setTours] = useState<Tour[]>([]);
-  // Le dressing arrive deja rempli par le composant serveur : le charger dans
-  // un effet provoquerait un rendu en cascade et un panneau vide au premier
-  // affichage.
+  // La garde-robe arrive deja remplie par le composant serveur : la charger
+  // dans un effet provoquerait un rendu en cascade et un panneau vide au
+  // premier affichage.
   const [pieces, setPieces] = useState<Piece[]>(piecesInitiales);
   const [saisie, setSaisie] = useState("");
   const [conversationId, setConversationId] = useState<string>();
@@ -57,19 +70,21 @@ export function Conversation({ piecesInitiales }: { piecesInitiales: Piece[] }) 
 
   const fil = useRef<HTMLDivElement>(null);
   const suitLeBas = useRef(true);
+  const envoiRef = useRef<(m: string) => void>(undefined);
+  const demarre = useRef(false);
 
-  const chargerDressing = useCallback(async () => {
+  const chargerGardeRobe = useCallback(async () => {
     try {
       const r = await fetch("/api/vetements");
       if (r.ok) setPieces(((await r.json()) as { vetements: Piece[] }).vetements);
     } catch {
-      // Le dressing est un accessoire de lecture : son echec ne doit pas
+      // La garde-robe est un accessoire de lecture : son echec ne doit pas
       // interrompre la conversation, qui est le produit.
     }
   }, []);
 
   // Le defilement suit le bas du flux, mais s'arrete des que la personne
-  // remonte : sinon lire une tenue pendant que la suite s'ecrit est impossible.
+  // remonte : sinon lire un look pendant que la suite s'ecrit est impossible.
   const auDefilement = useCallback(() => {
     const el = fil.current;
     if (!el) return;
@@ -90,9 +105,9 @@ export function Conversation({ piecesInitiales }: { piecesInitiales: Piece[] }) 
   async function retirer(id: string) {
     setPieces((p) => p.filter((x) => x.id !== id));
     const r = await fetch(`/api/vetements?id=${encodeURIComponent(id)}`, { method: "DELETE" });
-    // La suppression optimiste se defait si le serveur refuse : afficher un
-    // dressing qui ne correspond pas a la base est le debut du mensonge.
-    if (!r.ok) void chargerDressing();
+    // La suppression optimiste se defait si le serveur refuse : afficher une
+    // garde-robe qui ne correspond pas a la base est le debut du mensonge.
+    if (!r.ok) void chargerGardeRobe();
   }
 
   async function envoyer(message: string) {
@@ -104,7 +119,7 @@ export function Conversation({ piecesInitiales }: { piecesInitiales: Piece[] }) 
     suitLeBas.current = true;
     setTours((t) => [...t, { de: "utilisateur", texte: message }, { de: "mira", texte: "" }]);
 
-    let dressingTouche = false;
+    let gardeRobeTouchee = false;
     let recu = false;
     try {
       const reponse = await fetch("/api/chat", {
@@ -126,8 +141,8 @@ export function Conversation({ piecesInitiales }: { piecesInitiales: Piece[] }) 
         } else if (e.type === "look") {
           recu = true;
           majDernier((t) => ({ ...t, tenue: e.look as Tenue }));
-        } else if (e.type === "outil" && TOUCHENT_LE_DRESSING.has(e.nom)) {
-          dressingTouche = true;
+        } else if (e.type === "outil" && TOUCHENT_LA_GARDE_ROBE.has(e.nom)) {
+          gardeRobeTouchee = true;
         } else if (e.type === "erreur") {
           echouer(e.message, recu, message);
         }
@@ -136,7 +151,7 @@ export function Conversation({ piecesInitiales }: { piecesInitiales: Piece[] }) 
       echouer(e instanceof Error ? e.message : String(e), recu, message);
     } finally {
       setEncours(false);
-      if (dressingTouche) void chargerDressing();
+      if (gardeRobeTouchee) void chargerGardeRobe();
       // Un tour qui n'a rien produit ne laisse pas de bulle vide a l'ecran.
       setTours((liste) => {
         const d = liste[liste.length - 1];
@@ -154,7 +169,24 @@ export function Conversation({ piecesInitiales }: { piecesInitiales: Piece[] }) 
     setARelancer(message);
   }
 
+  // Le ref se met a jour dans un effet et non pendant le rendu : muter un ref
+  // en cours de rendu est refuse, et le passer par un effet garantit qu'il
+  // pointe sur la derniere version d'`envoyer` quand on s'en sert.
+  useEffect(() => {
+    envoiRef.current = envoyer;
+  });
+
+  // La suggestion de l'accueil part une seule fois. Le garde n'est pas une
+  // precaution de style : en developpement React monte deux fois, et sans lui
+  // la conversation s'ouvrirait sur deux messages identiques.
+  useEffect(() => {
+    if (!messageInitial || demarre.current) return;
+    demarre.current = true;
+    envoiRef.current?.(messageInitial);
+  }, [messageInitial]);
+
   const dernier = tours[tours.length - 1];
+  const attend = encours && dernier?.de === "mira" && !dernier.texte && !dernier.tenue;
   const montrerReponses = !encours && dernier?.de === "mira" && Boolean(dernier.tenue);
 
   return (
@@ -163,35 +195,64 @@ export function Conversation({ piecesInitiales }: { piecesInitiales: Piece[] }) 
 
       <div className={styles.corps}>
         <aside className={styles.cote}>
-          <Dressing pieces={pieces} onRetirer={retirer} />
+          <PanneauGardeRobe pieces={pieces} onRetirer={retirer} />
         </aside>
 
         <div className={styles.conversation}>
           <div className={styles.fil} ref={fil} onScroll={auDefilement}>
             <div className={styles.colonne}>
               {tours.length === 0 && (
-                <p className={styles.amorce}>
-                  Dis-moi ou tu vas et l&apos;image que tu veux donner. Je te propose une
-                  tenue, et je t&apos;explique pourquoi.
-                </p>
+                <div className={styles.ouverture}>
+                  <div className={styles.messageMira}>
+                    <Mira expression="neutre" />
+                    <p className={styles.parole}>
+                      Alors, raconte-moi. Tu dois t&apos;habiller pour quelle occasion ?
+                    </p>
+                  </div>
+                  <div className={styles.cadrages}>
+                    {CADRAGES.map((c) => (
+                      <button
+                        key={c}
+                        type="button"
+                        className={styles.cadrage}
+                        onClick={() => envoyer(c)}
+                      >
+                        {c}
+                      </button>
+                    ))}
+                  </div>
+                </div>
               )}
 
-              {tours.map((t, i) => (
-                <div key={i} className={styles.tour}>
-                  {(t.texte || t.de === "utilisateur") && (
-                    <Bulle de={t.de}>
-                      {t.texte}
-                      {encours && i === tours.length - 1 && t.de === "mira" && (
-                        <span className={styles.curseur} aria-hidden="true" />
-                      )}
-                    </Bulle>
-                  )}
-                  {t.tenue && <CarteTenue tenue={t.tenue} />}
-                </div>
-              ))}
+              {tours.map((t, i) =>
+                t.de === "utilisateur" ? (
+                  <Bulle key={i} de="utilisateur">{t.texte}</Bulle>
+                ) : (
+                  <div key={i} className={styles.tourMira}>
+                    {t.texte && (
+                      <div className={styles.messageMira}>
+                        <Mira expression={t.tenue ? "sourire" : "neutre"} decoratif />
+                        <p className={styles.parole}>
+                          {t.texte}
+                          {encours && i === tours.length - 1 && (
+                            <span className={styles.curseur} aria-hidden="true" />
+                          )}
+                        </p>
+                      </div>
+                    )}
+                    {t.tenue && <CarteTenue tenue={t.tenue} />}
+                  </div>
+                ),
+              )}
 
-              {encours && dernier?.texte === "" && !dernier?.tenue && (
-                <p className={styles.attente} aria-live="polite">Mira reflechit a ta tenue.</p>
+              {/* Mira met vingt secondes a repondre, et rien ne le raccourcira
+                  d'ici dimanche. Une barre de chargement ferait attendre un
+                  systeme ; son portrait fait attendre quelqu'un. */}
+              {attend && (
+                <div className={styles.reflexion} aria-live="polite">
+                  <Mira expression="reflechit" decoratif />
+                  <p className={styles.parole}>Mira prepare ton look…</p>
+                </div>
               )}
 
               {montrerReponses && <ReponsesRapides onChoisir={envoyer} desactive={encours} />}
@@ -216,7 +277,7 @@ export function Conversation({ piecesInitiales }: { piecesInitiales: Piece[] }) 
                 value={saisie}
                 onChange={(e) => setSaisie(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && envoyer(saisie.trim())}
-                placeholder="Je sors ce soir, je mets quoi ?"
+                placeholder="Ecris a Mira…"
                 aria-label="Ton message"
                 disabled={encours}
               />

@@ -156,7 +156,32 @@ appelant** — du code mort qui donne l'illusion d'une fonctionnalite, et une se
 de verite a maintenir. Le document a ete corrige plutot que le code complete. Meme sort
 pour `/api/conversations`, et pour le hook `useChat` qui n'aurait eu qu'un seul appelant.
 
-### 4.5 Un incident de secret
+### 4.5 La mesure qui a retourne le design (3 septembre)
+
+Le point fonctionnel de fin de J4 devait etre un resume. Il a produit un chiffre qui a
+change la direction du produit.
+
+**Un tour reel met 21 a 31 secondes avant le premier caractere**, et un tour qui propose un
+look n'ecrit parfois aucun texte du tout (`PROCEDURES.md` §11). Les mesures V1 du
+2 septembre — 2,1 a 6,3 s — n'etaient pas fausses, elles n'etaient pas comparables : outil
+factice, prompt minimal, ni profil ni garde-robe injectes. **Une verification bloquante
+repond a la question qu'on lui pose, pas a celle qu'on croit lui poser.**
+
+Deux consequences.
+
+La premiere : le point ouvert « progressivite du streaming cote modele » est **repondu, et
+negativement**. Deux fragments a 130 ms d'ecart ne sont pas du streaming. Le levier n°2 du
+produit ne joue pas, et rien ne le fera jouer d'ici dimanche.
+
+La seconde, plus importante : `DIRECTION_DESIGN.md` interdisait explicitement « Mira
+reflechit… suivi de trois secondes de rien ». Cette regle etait juste **sous l'hypothese
+d'un streaming rapide**, et cette hypothese est morte. Il ne restait que deux options :
+subir vingt-cinq secondes de vide, ou en faire un moment de personnage. C'est ce qui a
+rendu la refonte autour de Mira necessaire plutot que decorative — **le portrait n'est pas
+un habillage, c'est la seule couverture disponible pour une latence qu'on ne sait pas
+reduire.**
+
+### 4.6 Un incident de secret
 
 Une **chaine de connexion Postgres, mot de passe compris**, s'est retrouvee collee dans
 `.env.example` — le seul fichier `.env` suivi par git. Deux causes cumulees : la page

@@ -56,16 +56,16 @@ en carte, avec les pastilles de couleur de la palette.
 
 Un paragraphe se lit comme une reponse d'IA. Une carte se lit comme une proposition.
 
-### Le dressing se remplit tout seul
+### La garde-robe se remplit tout seul
 
 C'est la mecanique centrale de la demo.
 
 L'utilisateur n'a **aucun formulaire de garde-robe a remplir**. Quand il dit « j'ai pas de
 beige mais j'ai un pantalon noir », le modele appelle un outil qui l'ecrit. Une pastille
-apparait dans le panneau dressing. Trois echanges plus tard, il peut demander « fais-moi une
+apparait dans le panneau garde-robe. Trois echanges plus tard, il peut demander « fais-moi une
 tenue avec ce que j'ai » — et ca marche.
 
-C'est le moment qui se montre. Toutes les applications de dressing numerique meurent sur le
+C'est le moment qui se montre. Toutes les applications de garde-robe numerique meurent sur le
 demarrage a froid : trente vetements a saisir avant la moindre valeur. Ici l'inventaire est
 un **effet de bord de l'usage**, jamais une corvee prealable.
 
@@ -82,7 +82,7 @@ un **effet de bord de l'usage**, jamais une corvee prealable.
 | Chat en streaming | Le coeur. Personnalite affirmee, questions de cadrage avant la proposition. |
 | Carte de tenue | Rendue par outil : titre, style, ambiance, palette, pieces, pourquoi. |
 | Reponses rapides | « Une autre proposition », « plus elegant », « plus decontracte », « avec ce que j'ai ». |
-| Dressing | Panneau lateral (bandeau sur mobile), alimente par la conversation. Suppression possible. |
+| Garde-robe | Panneau lateral (bandeau sur mobile), alimente par la conversation. Suppression possible. |
 | Mes looks | Les tenues enregistrees, consultables hors conversation. |
 | Session anonyme | Cookie httpOnly. Pas de compte, pas de mot de passe, pas d'email. |
 
@@ -93,7 +93,7 @@ stylistes, place de marche, paiement, back-office, mode sombre, application nati
 notifications, partage social, import de photo de vetement.
 
 L'import photo est le **seul element de rabiot** : si le J3 se termine en avance, une photo
-de vetement analysee par le modele pour remplir le dressing est la premiere chose a ajouter.
+de vetement analysee par le modele pour remplir la garde-robe est la premiere chose a ajouter.
 Jamais avant.
 
 ---
@@ -109,7 +109,7 @@ C'est ce qui la separe d'un assistant poli. Mais **l'assurance sans perception e
 bluff** : Mira ne voit pas les vetements, elle ne connait que ce qu'on lui a dit. Le prompt
 systeme doit donc lui interdire deux choses :
 
-- affirmer qu'une piece precise du dressing va avec une autre **sur des criteres visuels**
+- affirmer qu'une piece precise de la garde-robe va avec une autre **sur des criteres visuels**
   qu'elle ne peut pas verifier (« ce beige-la ira parfaitement avec ce bleu-la ») ;
 - proposer comme disponible une piece que l'utilisateur n'a jamais mentionnee.
 
@@ -122,7 +122,7 @@ Elle a le droit d'avoir un avis sur une **combinaison**, jamais sur une **matier
 
 Ordre de grandeur, a verifier au J1 sur une vraie conversation.
 
-- Une conversation de huit echanges, profil et dressing injectes a chaque tour : quelques
+- Une conversation de huit echanges, profil et garde-robe injectes a chaque tour : quelques
   milliers a quelques dizaines de milliers de jetons cumules.
 - Dix testeurs, trois conversations chacun : **quelques dollars pour le week-end entier.**
 
@@ -141,9 +141,9 @@ une boucle d'outils. Verification bloquante au J1 (voir `PLAN_DEVELOPPEMENT.md`)
 |---|---|---|
 | 1 | La boucle d'outils depasse la duree d'une fonction Vercel | Mesure au J1, avant tout le reste. Repli : un seul aller-retour d'outil maximum par tour. |
 | 2 | Le modele propose des tenues generiques et plates | Le prompt systeme est un livrable a part entiere, itere sur de vraies conversations au J2 et J4. |
-| 3 | Le modele n'appelle jamais l'outil dressing | Description d'outil explicite, plus une consigne de prompt. A eprouver au J2 sur cinq formulations differentes. |
+| 3 | Le modele n'appelle jamais l'outil garde-robe | Description d'outil explicite, plus une consigne de prompt. A eprouver au J2 sur cinq formulations differentes. |
 | 4 | Le streaming se comporte mal derriere le proxy Vercel | Verifie au J1 en meme temps que le risque 1. |
-| 5 | La demo est jolie mais vide devant un testeur | Le dressing et « mes looks » sont pre-remplis pour la session de demonstration du testeur principal. |
+| 5 | La demo est jolie mais vide devant un testeur | La garde-robe et « mes looks » sont pre-remplis pour la session de demonstration du testeur principal. |
 
 Le risque 2 est le plus grave et le moins technique : une demo qui marche mais dont les
 conseils sont fades ne montre rien. C'est la ou va le temps qui reste.
@@ -158,7 +158,7 @@ Trois observations, notees a la main :
 1. **Est-ce que la personne relance la conversation d'elle-meme** apres la premiere
    proposition, ou est-ce qu'elle s'arrete ?
 2. **Est-ce qu'elle corrige Mira** (« non, j'ai pas ca », « plutot en noir ») ? C'est le
-   signal que le dressing fonctionne comme mecanique.
+   signal que la garde-robe fonctionne comme mecanique.
 3. **Qu'est-ce qu'elle dit a voix haute** en voyant la carte de tenue.
 
 La troisieme est la plus utile et ne s'ecrit dans aucun tableau de bord.

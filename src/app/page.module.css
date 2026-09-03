@@ -1,64 +1,76 @@
+/* L'accueil a un seul travail : faire rencontrer Mira, et faire entrer.
+   Composition centree, tres peu de texte, un bouton. */
+
 .page {
-  max-width: var(--largeur-conversation);
+  min-height: 100dvh;
+  max-width: 420px;
   margin: 0 auto;
-  padding: var(--e-12) var(--e-4) var(--e-16);
+  padding: var(--e-12) var(--e-4) var(--e-8);
   display: flex;
   flex-direction: column;
+  justify-content: center;
   gap: var(--e-12);
 }
 
-/* Alignee a gauche, pas centree sur fond pleine largeur : le neutre lit comme
-   une revue, le centre comme un gabarit. */
+.presentation {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--e-4);
+}
+
 .promesse {
   font-family: var(--police-display);
   font-size: var(--taille-promesse);
   line-height: var(--interligne-promesse);
   font-weight: 400;
-  max-width: 16ch;
   text-wrap: balance;
 }
-.sousTitre {
-  color: var(--texte-secondaire);
-  margin-top: var(--e-4);
-  max-width: 44ch;
-}
 
-/* Montrer le produit vaut mieux que le decrire, et c'est gratuit. */
-.extrait {
-  display: flex;
-  flex-direction: column;
-  gap: var(--e-4);
-  padding: var(--e-6) 0;
-  border-top: 1px solid var(--bordure);
-  border-bottom: 1px solid var(--bordure);
-}
-.etiquette {
-  color: var(--texte-tertiaire);
-  font-size: var(--taille-mention);
-  line-height: var(--interligne-mention);
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
+.sousTitre { color: var(--texte-secondaire); max-width: 32ch; }
 
-.entree { display: flex; flex-direction: column; gap: var(--e-2); align-items: flex-start; }
-.entree > a { width: 100%; }
-.mention {
-  color: var(--texte-secondaire);
-  font-size: var(--taille-mention);
-  line-height: var(--interligne-mention);
-}
+.entree { display: flex; flex-direction: column; gap: var(--e-4); align-items: center; }
 
 .bouton {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  width: 100%;
   min-height: var(--tactile);
   padding: 0 var(--e-6);
   border-radius: var(--rayon-controle);
-  background: var(--encre);
-  color: var(--fond);
+  background: var(--accent);
+  color: var(--ivoire);
   text-decoration: none;
-  width: 100%;
 }
-@media (min-width: 600px) { .bouton { width: auto; } .entree > a { width: auto; } }
+
+/* Discretes : elles proposent sans faire concurrence au bouton principal. */
+.departs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--e-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.depart {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tactile);
+  padding: 0 var(--e-3);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-pastille);
+  background: var(--fond);
+  color: var(--texte-secondaire);
+  font-size: var(--taille-annexe);
+  text-decoration: none;
+}
+
+.mention {
+  color: var(--texte-tertiaire);
+  font-size: var(--taille-mention);
+  line-height: var(--interligne-mention);
+}

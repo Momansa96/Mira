@@ -26,5 +26,5 @@
   white-space: nowrap;
   min-height: var(--tactile);
 }
-.pastille:hover:not(:disabled) { border-color: var(--encre); }
+.pastille:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
 .pastille:disabled { color: var(--texte-tertiaire); cursor: not-allowed; }

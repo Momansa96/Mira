@@ -19,7 +19,7 @@ body {
 h1, h2, h3, p { margin: 0; }
 img { max-width: 100%; }
 
-a { color: var(--focus); }
+a { color: var(--accent); }
 
 :focus-visible {
   outline: 2px solid var(--focus);
@@ -27,8 +27,9 @@ a { color: var(--focus); }
   border-radius: var(--rayon-controle);
 }
 
-/* Le mouvement sert le sens, jamais l'ornement (§3) : il n'y en a que trois
-   dans tout le produit, et aucun ne doit s'imposer a qui n'en veut pas. */
+/* L'application doit avoir de la vie, mais elegante. Aucune animation
+   permanente, aucune particule, aucun effet lumineux — et rien ne s'impose a
+   qui n'en veut pas. */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

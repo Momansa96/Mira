@@ -336,7 +336,7 @@ Regles suivies pendant le J2 :
 
 Une demonstration lancee sur un ecran vide ne montre pas la memoire, qui est
 precisement l'argument du produit. Le script `scripts/pre-remplir-demo.mjs`
-ecrit neuf pieces de dressing et trois looks sur une session existante.
+ecrit neuf pieces de garde-robe et trois looks sur une session existante.
 
 ### Le piege : le cookie est httpOnly
 
@@ -383,7 +383,47 @@ insere du plus ancien au plus recent, dans l'ordre inverse de leur declaration.
 
 ---
 
-## 11. A completer
+## 11. La latence reelle d'un tour, mesuree le 3 septembre 2026
+
+Chiffre structurant, et il contredit ce que V1 laissait croire.
+
+**Methode** : `curl -sN` sur `https://mira-five-rosy.vercel.app/api/chat`, un
+horodatage par ligne NDJSON recue, sur une session neuve.
+
+| Tour | 1er evenement | Contenu | Total |
+|---|---|---|---|
+| « propose-moi direct une tenue », 2 pieces mentionnees | **21,5 s** | aucun texte : 2 `enregistrer_vetement`, `proposer_tenue`, `look` | 22,5 s |
+| « je sors demain soir » | **47 s** | `Aucun modele disponible` — chaine de repli epuisee | 47 s |
+| meme message, rejoue | — | 2 fragments de texte, question de cadrage | — |
+| « dans un bar a vin avec des amis » | **31,2 s** | 2 fragments de texte a 130 ms d'ecart, puis `proposer_tenue` | 32,6 s |
+
+**Trois conclusions.**
+
+1. **Le premier caractere arrive entre 21 et 31 secondes.** `PLAN_DEVELOPPEMENT.md`
+   §8 fixait le seuil a deux secondes. On est dix a quinze fois au-dessus. Les
+   mesures V1 du 2 septembre (2,1 a 6,3 s) ne sont pas comparables : outil
+   factice, prompt minimal, pas de profil ni de garde-robe injectes.
+2. **La progressivite du streaming cote modele n'existe pas** — le point ouvert
+   du journal est repondu, negativement. Deux fragments a 130 ms d'ecart ne sont
+   pas du streaming, c'est un envoi groupe en fin de generation.
+3. **Un tour sur quatre echoue** en epuisant la chaine de repli, et reussit au
+   coup suivant.
+
+**Cause** : la reflexion est obligatoire des qu'il y a des outils, puisque c'est
+elle qui produit la `thoughtSignature` (§4, et `src/lib/fournisseur-gemini.ts`).
+Les outils sont toujours declares. Chaque tour paye donc la latence complete de
+reflexion avant d'emettre quoi que ce soit.
+
+**Consequence de design, pas de code** : l'attente ne peut pas etre raccourcie
+d'ici dimanche, elle est donc devenue un moment de personnage — le portrait de
+Mira qui reflechit, voir `DIRECTION_DESIGN.md` §3 et §5.
+
+**A comparer avec Anthropic** des que la cle est chargee, sur ces deux memes
+tours. C'est le seul levier connu sur ce chiffre.
+
+---
+
+## 12. A completer
 
 - Remesurer la progressivite du streaming en deploye sur un tour sans outil (§7).
 - Comparer avec Anthropic une fois la cle chargee.

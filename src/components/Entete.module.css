@@ -1,20 +1,34 @@
+/* Navigation minimale : trois espaces, pas de tableau de bord. Le retour vers
+   Mira doit rester atteignable d'un geste, c'est l'ecran principal. */
 .entete {
   border-bottom: 1px solid var(--bordure);
+  background: var(--fond);
   padding: var(--e-3) var(--e-4);
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: var(--e-4);
 }
 
-.marque {
-  font-family: var(--police-display);
-  font-size: var(--taille-section);
-  line-height: var(--interligne-section);
-  font-weight: 400;
-  color: var(--encre);
+.marque { text-decoration: none; }
+
+.liens { display: flex; gap: var(--e-1); }
+
+.lien {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tactile);
+  padding: 0 var(--e-3);
+  border-radius: var(--rayon-pastille);
+  font-size: var(--taille-annexe);
+  color: var(--texte-secondaire);
   text-decoration: none;
 }
 
-.liens { display: flex; gap: var(--e-4); }
-.lien { font-size: var(--taille-annexe); color: var(--focus); text-decoration: none; }
+/* L'espace courant se signale, il ne se cache pas : un lien absent laisse
+   croire qu'on a perdu un ecran. */
+.actif { color: var(--accent); background: var(--accent-doux); }
+
+@media (max-width: 420px) {
+  .lien { padding: 0 var(--e-2); }
+}

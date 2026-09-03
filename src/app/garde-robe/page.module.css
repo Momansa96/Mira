@@ -1,0 +1,92 @@
+.ecran { display: flex; flex-direction: column; min-height: 100dvh; }
+
+.page {
+  flex: 1;
+  width: 100%;
+  max-width: var(--largeur-conversation);
+  margin: 0 auto;
+  padding: var(--e-6) var(--e-4) var(--e-16);
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-6);
+}
+
+.titre {
+  font-family: var(--police-display);
+  font-size: var(--taille-section);
+  line-height: var(--interligne-section);
+  font-weight: 400;
+}
+.aide { color: var(--texte-secondaire); font-size: var(--taille-annexe); max-width: 46ch; margin-top: var(--e-1); }
+
+.ajout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-3);
+  align-items: flex-start;
+  padding: var(--e-4);
+  background: var(--beige);
+  border-radius: var(--rayon-carte);
+}
+.champs { display: flex; flex-wrap: wrap; gap: var(--e-3); width: 100%; }
+
+/* Un libelle reel, jamais un placeholder seul (DIRECTION_DESIGN.md §7). */
+.libelle {
+  flex: 1 1 160px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-1);
+  font-size: var(--taille-mention);
+  line-height: var(--interligne-mention);
+  color: var(--texte-secondaire);
+}
+
+.erreur { color: var(--erreur); font-size: var(--taille-annexe); }
+.vide { color: var(--texte-secondaire); max-width: 42ch; }
+
+.grille {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: var(--e-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.carte {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e-3);
+  padding: var(--e-3) var(--e-4);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-carte);
+  background: var(--fond);
+  animation: arrivee 200ms ease-out;
+}
+@keyframes arrivee {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: none; }
+}
+
+.nom { font-size: var(--taille-corps); }
+.origine {
+  color: var(--texte-tertiaire);
+  font-size: var(--taille-mention);
+  line-height: var(--interligne-mention);
+}
+
+/* Le libelle est ecrit en toutes lettres : une icone seule sur une action
+   destructrice est proscrite. */
+.retirer {
+  background: none;
+  border: none;
+  padding: var(--e-2);
+  margin: calc(var(--e-2) * -1);
+  font: inherit;
+  font-size: var(--taille-mention);
+  color: var(--texte-secondaire);
+  cursor: pointer;
+  border-radius: var(--rayon-pastille);
+}
+.retirer:hover { color: var(--erreur); }

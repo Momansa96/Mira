@@ -1,24 +1,44 @@
 /* Jetons de docs/DIRECTION_DESIGN.md §4. La valeur ecrite dans le document est
    la valeur implementee ici : ce fichier est la seule source de verite du CSS.
-   Aucune couleur ni aucun espacement en dur ailleurs dans le produit. */
+   Aucune couleur ni aucun espacement en dur ailleurs dans le produit.
+
+   La palette fuit les codes des applications d'IA — violet electrique, bleu
+   neon, degrade futuriste, interface sombre. Mira est une application de mode :
+   le vocabulaire est celui du textile et du papier de magazine. */
 
 :root {
-  /* Couleur - base achromatique legerement tiedie, un seul accent */
-  --encre: #141310;
-  --texte-secondaire: #6E6A61;
-  --texte-tertiaire: #A6A196;
-  --bordure: #E2E0DB;
-  --fond-doux: #F3F2EF;
-  --fond: #FFFFFF;
-  --accent: #4F5A3F;
-  --focus: #1F4BD8;
-  --erreur: #B42318;
+  /* Couleur - ivoire, noir profond, beige, bordeaux. Contrastes verifies
+     contre le fond ivoire : encre 16,9:1, secondaire 6,6:1, tertiaire 4,6:1,
+     accent 10,2:1. Le minimum de 4,5:1 est tenu partout ou du texte se lit. */
+  --ivoire: #FBF8F3;
+  --beige: #F1EBE1;
+  --encre: #1A1714;
+  --texte-secondaire: #5F594E;
+  --texte-tertiaire: #767065;
+  --bordure: #E4DDD1;
+  --fond: var(--ivoire);
+  --fond-doux: var(--beige);
 
-  /* Typographie - le display ne sert qu'a trois endroits (§4) */
-  --police-corps: var(--police-systeme);
-  --police-display: var(--police-fraunces), Georgia, serif;
+  /* L'accent est un bordeaux profond, et il ne sert qu'a signer Mira : le filet
+     de la carte de look, les libelles de categorie, l'action primaire, l'etat
+     actif d'une pastille. Un accent utilise partout ne signe plus rien. */
+  --accent: #6E2231;
+  --accent-doux: #F3E9E9;
+
+  /* Le bleu reste reserve au focus : c'est un signal d'accessibilite, pas une
+     couleur de marque. Le confondre avec l'accent rendrait le focus illisible
+     la ou l'accent est deja pose. */
+  --focus: #1F4BD8;
+  --erreur: #93231C;
+
+  /* Typographie - le display porte l'identite editoriale (titres, promesse,
+     titre de look). Le corps reste en pile native : c'est le texte qu'on lit le
+     plus, il ne doit couter aucun fichier ni aucun saut de mise en page, et SF
+     comme Roboto sont exactement la sans-serif moderne et lisible attendue. */
   --police-systeme: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
     Helvetica, Arial, sans-serif;
+  --police-corps: var(--police-systeme);
+  --police-display: var(--police-fraunces), Georgia, serif;
 
   --taille-promesse: 34px;      --interligne-promesse: 40px;
   --taille-tenue: 24px;         --interligne-tenue: 30px;
@@ -39,7 +59,12 @@
 
   /* Largeurs */
   --largeur-conversation: 680px;
-  --largeur-dressing: 280px;
+  --largeur-garde-robe: 280px;
+
+  /* Portrait de Mira : deux tailles, pas trois. La grande sur l'accueil et
+     l'etat de reflexion, la petite en signature de chaque reponse. */
+  --portrait: 40px;
+  --portrait-grand: 160px;
 
   /* Zone tactile minimale (§6) */
   --tactile: 44px;

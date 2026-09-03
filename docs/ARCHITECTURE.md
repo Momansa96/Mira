@@ -114,15 +114,19 @@ create index on looks (session_id, cree_le desc);
 - **`vetements.origine` n'est pas decoratif.** Une piece `conversation` a ete deduite par le
   modele ; elle peut etre fausse. L'interface a le droit de le dire (« Mira a note : pantalon
   noir »), et la suppression doit etre immediate a un geste. Une piece `saisie` est un fait.
-- **`looks.pieces` est du `jsonb`**, forme libre `[{ type, couleur, detail, possede }]`. Le
-  champ `possede` distingue une piece du dressing d'une piece suggeree a l'achat — sans lui,
+- **`looks.pieces` est du `jsonb`**, forme libre
+  `[{ type, couleur, detail, possede, categorie }]`. `categorie` vaut `haut`, `bas`,
+  `veste`, `chaussures` ou `accessoire` et **reste optionnelle** : les looks ecrits avant
+  son introduction n'en portent pas, et la carte les affiche en liste plate plutot que de
+  deviner. Le
+  champ `possede` distingue une piece de la garde-robe d'une piece suggeree a l'achat — sans lui,
   Mira presente comme disponible ce qui ne l'est pas, ce qui est le seul mensonge qui coute
   la confiance en une phrase.
 - **`looks.conversation_id` est `on delete set null`**, pas `cascade` : un look survit a sa
   conversation, c'est tout l'interet de l'onglet « Mes looks ».
 - **Aucune trace d'appel d'outil en base.** Seuls leurs effets sont persistes. Rejouer une
   conversation depuis `messages` ne rejoue pas les outils, et c'est voulu : l'etat courant du
-  dressing fait autorite, pas l'historique.
+  garde-robe fait autorite, pas l'historique.
 - **Le message utilisateur s'ecrit avant l'appel au modele.** Si le flux casse, la
   conversation garde un message sans reponse. C'est un etat valide : l'interface propose de
   relancer, elle n'affiche pas d'erreur.
@@ -136,15 +140,15 @@ create index on looks (session_id, cree_le desc);
 | `/api/session` | `POST` | Cree la session et pose le cookie. Idempotent. |
 | `/api/profil` | `GET` `PUT` | Lit et enregistre le profil express. |
 | `/api/chat` | `POST` | **Le coeur.** Prend un message, rend un flux. |
-| `/api/vetements` | `GET` `DELETE` | Le dressing. |
+| `/api/vetements` | `GET` `POST` `DELETE` | La garde-robe. `POST` ecrit une piece d'origine `saisie`. |
 
 Toutes rendent `403` si la session du cookie ne possede pas la ressource demandee. Aucune
 n'accepte un identifiant de session dans son corps.
 
 **Il n'y a pas de route pour ce qu'un composant serveur peut lire lui-meme.** « Mes looks »
-et l'etat initial du dressing sont rendus par des composants serveur qui interrogent
+et l'etat initial de la garde-robe sont rendus par des composants serveur qui interrogent
 Supabase directement — une route `/api/looks` que personne n'appellerait serait du code
-mort, et une seconde source de verite a maintenir. Le dressing garde `/api/vetements`
+mort, et une seconde source de verite a maintenir. La garde-robe garde `/api/vetements`
 parce que la conversation, elle, le relit et le modifie depuis le navigateur.
 
 Les routes `/api/conversations` et `/api/conversations/[id]/messages`, prevues dans les
@@ -199,11 +203,11 @@ du code, jamais noye dans une route.
 
 Il porte : la personnalite, la contrainte de **deux questions de cadrage maximum**,
 l'interdiction de poser une question dont la reponse a deja ete donnee, l'interdiction de
-presenter comme possedee une piece absente du dressing, et l'interdiction de trancher sur
+presenter comme possedee une piece absente de la garde-robe, et l'interdiction de trancher sur
 une nuance ou une matiere qu'elle n'a pas vue.
 
-**Le profil et le dressing sont injectes dans ce prompt a chaque tour**, jamais dans
-l'historique des messages. Un dressing pousse dans l'historique vieillit avec la
+**Le profil et la garde-robe sont injectes dans ce prompt a chaque tour**, jamais dans
+l'historique des messages. Un garde-robe pousse dans l'historique vieillit avec la
 conversation : le modele raisonne alors sur l'etat d'il y a dix messages, et propose une
 tenue avec un vetement supprime entre-temps.
 
@@ -225,10 +229,12 @@ tenue avec un vetement supprime entre-temps.
 ```
 src/
   app/
-    page.tsx                  accueil
-    profil/page.tsx           profil express
-    chat/page.tsx             le chat
-    looks/page.tsx            mes looks
+    page.tsx                  accueil : Mira dit bonjour
+    chat/                     Mira — l'ecran du produit
+    garde-robe/               ce que Mira sait des vetements
+    style/                    fiche de style + mes looks
+    style/questions/          le questionnaire express, hors du chemin d'entree
+    icon.svg                  le M, icone de l'application
     api/...                   routes serveur
   components/                 primitives et composants partages
   config/prompt-systeme.ts    le prompt
@@ -247,7 +253,7 @@ Un composant utilise par un seul ecran reste pres de cet ecran ; il ne remonte d
   hook `useChat` avait ete prevu ; il aurait ete un hook a un seul appelant, donc une
   indirection sans gain. Seule la lecture du flux est sortie, dans `hooks/lireFlux.ts`,
   parce qu'elle se teste et se relit independamment de l'ecran.
-- Le dressing est un etat separe, rafraichi **quand le flux annonce un
+- La garde-robe est un etat separe, rafraichi **quand le flux annonce un
   `enregistrer_vetement`** — pas par un intervalle de sondage. Le flux sait deja, il suffit
   de l'ecouter.
 - Aucun composant serveur ne va chercher nos propres routes API. Un composant serveur qui a

@@ -1,7 +1,7 @@
 import { sessionCourante } from "@/lib/session";
 import { supabase } from "@/lib/supabase";
 
-/** Le dressing. Toujours filtre sur la session du cookie : un identifiant de
+/** La garde-robe. Toujours filtree sur la session du cookie : un identifiant de
  *  session envoye par le client n'est jamais utilise. */
 export const dynamic = "force-dynamic";
 
@@ -14,6 +14,41 @@ export async function GET() {
     .order("cree_le", { ascending: true });
   if (error) return Response.json({ erreur: error.message }, { status: 500 });
   return Response.json({ vetements: data });
+}
+
+/** Ajout a la main depuis « Ma garde-robe ». L'origine est `saisie` et non
+ *  `conversation` : c'est la personne qui l'affirme, pas le modele qui le
+ *  deduit. Confondre les deux ferait afficher « note par Mira » sur une piece
+ *  que Mira n'a jamais vue. */
+export async function POST(requete: Request) {
+  const sessionId = await sessionCourante();
+  const corps = (await requete.json()) as {
+    type?: string; couleur?: string; style?: string; note?: string;
+  };
+
+  const type = corps.type?.trim();
+  if (!type) return Response.json({ erreur: "Type manquant." }, { status: 400 });
+
+  const propre = (v?: string) => v?.trim() || null;
+  const { data, error } = await supabase()
+    .from("vetements")
+    .insert({
+      session_id: sessionId,
+      type,
+      couleur: propre(corps.couleur),
+      style: propre(corps.style),
+      note: propre(corps.note),
+      origine: "saisie",
+    })
+    .select("id, type, couleur, style, note, origine")
+    .single();
+
+  if (error || !data) {
+    return Response.json({ erreur: error?.message ?? "Ajout impossible." }, { status: 500 });
+  }
+  // La piece complete est rendue, pas un simple ok : le client l'affiche telle
+  // qu'elle est en base plutot que telle qu'il l'a envoyee.
+  return Response.json({ vetement: data }, { status: 201 });
 }
 
 export async function DELETE(requete: Request) {

@@ -1,21 +1,33 @@
-/* Carte de tenue — DIRECTION_DESIGN.md §5. C'est l'objet qui n'existe nulle
-   part ailleurs : un paragraphe se lit comme une reponse d'IA, une carte se lit
-   comme une proposition. */
+/* La carte de look — DIRECTION_DESIGN.md §5. Elle ne porte aucune image : sans
+   photo, l'effet « fiche de styliste » repose entierement sur la mise en page,
+   la typographie editoriale et l'espace. Une fiche produit e-commerce
+   ramenerait le produit a une boutique, ce qu'il n'est pas. */
 
 .carte {
-  /* Le filet vertical accent est la seule signature visuelle du produit, et il
-     suffit. Pas d'ombre, pas de fond : la carte n'emballe pas, elle marque. */
   border-left: 2px solid var(--accent);
-  padding: var(--e-1) 0 var(--e-2) var(--e-4);
+  padding: var(--e-2) 0 var(--e-4) var(--e-6);
   display: flex;
   flex-direction: column;
-  gap: var(--e-4);
-  animation: apparition 200ms ease-out;
+  gap: var(--e-6);
+  /* Materialisation : une seule fois, pas de rebond. */
+  animation: apparition 220ms ease-out;
 }
+.compacte { gap: var(--e-4); }
 
 @keyframes apparition {
   from { opacity: 0; transform: translateY(8px); }
   to   { opacity: 1; transform: none; }
+}
+
+.entete { display: flex; flex-direction: column; gap: var(--e-1); }
+
+.surtitre {
+  color: var(--accent);
+  font-size: var(--taille-mention);
+  line-height: var(--interligne-mention);
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
 }
 
 .titre {
@@ -30,7 +42,6 @@
   color: var(--texte-secondaire);
   font-size: var(--taille-annexe);
   line-height: var(--interligne-annexe);
-  margin-top: var(--e-1);
 }
 
 .libelle {
@@ -38,7 +49,7 @@
   font-size: var(--taille-mention);
   line-height: var(--interligne-mention);
   font-weight: 500;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
@@ -49,34 +60,64 @@
   width: 20px;
   height: 20px;
   border-radius: var(--rayon-pastille);
-  /* Le modele rend les couleurs reelles de la tenue : une valeur tres claire
-     serait invisible sur fond blanc. On borde plutot que de corriger la
-     couleur, ce qui mentirait sur ce qui est annonce. */
+  /* Le modele rend les couleurs reelles du look : une valeur tres claire serait
+     invisible sur fond ivoire. On borde plutot que de corriger la couleur, ce
+     qui mentirait sur ce qui est annonce. */
   border: 1px solid var(--bordure);
 }
 
-.pieces { display: flex; flex-direction: column; gap: var(--e-2); margin: 0; padding: 0; list-style: none; }
-.piece { display: flex; gap: var(--e-2); align-items: baseline; }
+/* La structure par categorie est ce qui fait la fiche. Sur telephone les
+   libelles passent au-dessus : une colonne de categories vole trop de largeur
+   au nom du vetement, qui est l'information. */
+.fiche { display: flex; flex-direction: column; gap: var(--e-3); margin: 0; }
+.ligne { display: flex; flex-direction: column; gap: var(--e-1); }
+
+.categorie {
+  color: var(--texte-tertiaire);
+  font-size: var(--taille-mention);
+  line-height: var(--interligne-mention);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.categorie:empty { display: none; }
+
+.valeur { margin: 0; display: flex; flex-direction: column; gap: var(--e-1); }
+.piece { display: flex; gap: var(--e-2); align-items: baseline; flex-wrap: wrap; }
 .detail { color: var(--texte-secondaire); }
+.reste { color: var(--texte-tertiaire); font-size: var(--taille-annexe); }
 
 .possede {
   color: var(--accent);
+  background: var(--accent-doux);
+  padding: 0 var(--e-2);
+  border-radius: var(--rayon-pastille);
   font-size: var(--taille-mention);
   line-height: var(--interligne-mention);
   white-space: nowrap;
 }
 
+/* La justification n'est jamais tronquee ni repliee : c'est ce qui distingue un
+   conseil d'un ordre. En italique de display, elle se lit comme une phrase de
+   styliste et non comme une note de bas de page. */
 .pourquoi {
+  font-family: var(--police-display);
+  font-size: var(--taille-corps);
+  line-height: var(--interligne-corps);
   color: var(--texte-secondaire);
-  font-size: var(--taille-annexe);
-  line-height: var(--interligne-annexe);
   max-width: 52ch;
+  border-top: 1px solid var(--bordure);
+  padding-top: var(--e-4);
 }
-
-.reste { color: var(--texte-tertiaire); font-size: var(--taille-annexe); }
 
 .date {
   color: var(--texte-tertiaire);
   font-size: var(--taille-mention);
   line-height: var(--interligne-mention);
+}
+
+@media (min-width: 600px) {
+  .ligne { flex-direction: row; gap: var(--e-4); }
+  .categorie { flex: 0 0 96px; padding-top: var(--e-1); }
+  .categorie:empty { display: block; }
 }

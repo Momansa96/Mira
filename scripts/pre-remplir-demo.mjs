@@ -1,9 +1,9 @@
 /**
- * Pre-remplit la session de demonstration : le dressing et trois looks du
+ * Pre-remplit la session de demonstration : la garde-robe et trois looks du
  * testeur principal, saisis a la main.
  *
  * Une demonstration lancee sur un ecran vide ne montre pas la memoire, qui est
- * precisement l'argument du produit. Le dressing visible des la premiere
+ * precisement l'argument du produit. La garde-robe visible des la premiere
  * seconde, et « Mes looks » deja peuple, valent tout le discours.
  *
  *   npm run demo              # liste les sessions recentes, n'ecrit rien
@@ -33,7 +33,11 @@ if (!url || !cle) {
  */
 const MARQUEURS = "vetements.origine = 'saisie', looks.conversation_id is null";
 
-const DRESSING = [
+/** Les pieces portent leur categorie : la carte de look est une fiche rangee
+ *  par Haut / Bas / Veste / Chaussures / Accessoire, et un semis sans categorie
+ *  sortirait en liste plate — le repli prevu pour les looks anterieurs, pas ce
+ *  qu'on veut montrer a un testeur. */
+const GARDE_ROBE = [
   { type: "jean", couleur: "bleu brut", style: "decontracte", note: "coupe droite" },
   { type: "jean", couleur: "noir", style: "decontracte", note: null },
   { type: "t-shirt", couleur: "blanc", style: "decontracte", note: "col rond, coupe droite" },
@@ -52,10 +56,10 @@ const LOOKS = [
     ambiance: "decontracte, net",
     palette: ["#F2F0EB", "#141310", "#6B7257"],
     pieces: [
-      { type: "t-shirt", couleur: "blanc", detail: "coupe droite", possede: true },
-      { type: "jean", couleur: "noir", possede: true },
-      { type: "sneakers", couleur: "blanches", detail: "propres", possede: true },
-      { type: "veste", couleur: "kaki", detail: "pour la fin de soiree", possede: true },
+      { categorie: "haut", type: "t-shirt", couleur: "blanc", detail: "coupe droite", possede: true },
+      { categorie: "bas", type: "jean", couleur: "noir", possede: true },
+      { categorie: "chaussures", type: "sneakers", couleur: "blanches", detail: "propres", possede: true },
+      { categorie: "veste", type: "veste", couleur: "kaki", detail: "pour la fin de soiree", possede: true },
     ],
     pourquoi:
       "Tu es habille sans en faire trop. Le noir et le blanc ne se discutent pas, " +
@@ -67,9 +71,9 @@ const LOOKS = [
     ambiance: "chaleureux, simple",
     palette: ["#8C8C8C", "#2E4057", "#6B4F3A"],
     pieces: [
-      { type: "pull", couleur: "gris", detail: "col rond", possede: true },
-      { type: "jean", couleur: "bleu brut", detail: "coupe droite", possede: true },
-      { type: "bottines", couleur: "marron", detail: "cuir", possede: true },
+      { categorie: "haut", type: "pull", couleur: "gris", detail: "col rond", possede: true },
+      { categorie: "bas", type: "jean", couleur: "bleu brut", detail: "coupe droite", possede: true },
+      { categorie: "chaussures", type: "bottines", couleur: "marron", detail: "cuir", possede: true },
     ],
     pourquoi:
       "Une soiree chez des amis ne demande pas d'effort visible. Le pull gris et le " +
@@ -81,10 +85,10 @@ const LOOKS = [
     ambiance: "soigne, sobre",
     palette: ["#A8C0D8", "#141310", "#6B4F3A"],
     pieces: [
-      { type: "chemise", couleur: "bleu clair", detail: "oxford, manches retroussees", possede: true },
-      { type: "jean", couleur: "noir", possede: true },
-      { type: "bottines", couleur: "marron", detail: "cuir", possede: true },
-      { type: "ceinture", couleur: "marron", detail: "assortie aux bottines", possede: false },
+      { categorie: "haut", type: "chemise", couleur: "bleu clair", detail: "oxford, manches retroussees", possede: true },
+      { categorie: "bas", type: "jean", couleur: "noir", possede: true },
+      { categorie: "chaussures", type: "bottines", couleur: "marron", detail: "cuir", possede: true },
+      { categorie: "accessoire", type: "ceinture", couleur: "marron", detail: "assortie aux bottines", possede: false },
     ],
     pourquoi:
       "L'oxford bleu clair fait l'effort qu'on attend d'un dejeuner, sans costume. " +
@@ -138,9 +142,9 @@ const { data: retiresL } = await db
 
 const { error: erreurV } = await db
   .from("vetements")
-  .insert(DRESSING.map((v) => ({ ...v, session_id: sessionId, origine: "saisie" })));
+  .insert(GARDE_ROBE.map((v) => ({ ...v, session_id: sessionId, origine: "saisie" })));
 if (erreurV) {
-  console.error("Ecriture du dressing impossible :", erreurV.message);
+  console.error("Ecriture de la garde-robe impossible :", erreurV.message);
   process.exit(1);
 }
 
@@ -156,7 +160,7 @@ for (const look of LOOKS.slice().reverse()) {
 }
 
 console.log(
-  `Session ${sessionId} remplie : ${DRESSING.length} pieces, ${LOOKS.length} looks.\n` +
+  `Session ${sessionId} remplie : ${GARDE_ROBE.length} pieces, ${LOOKS.length} looks.\n` +
     `Retires avant reecriture : ${retiresV?.length ?? 0} pieces, ${retiresL?.length ?? 0} looks ` +
     `(${MARQUEURS}).`,
 );
