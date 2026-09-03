@@ -1,21 +1,5 @@
 .ecran { display: flex; flex-direction: column; height: 100dvh; }
 
-.entete {
-  border-bottom: 1px solid var(--bordure);
-  padding: var(--e-3) var(--e-4);
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--e-4);
-}
-.marque {
-  font-family: var(--police-display);
-  font-size: var(--taille-section);
-  line-height: var(--interligne-section);
-  font-weight: 400;
-}
-.lien { font-size: var(--taille-annexe); color: var(--focus); text-decoration: none; }
-
 /* Sur telephone : le dressing est un bandeau sous l'en-tete, la conversation
    occupe tout le reste. Sur ecran large : deux colonnes, le dressing a droite. */
 .corps { flex: 1; display: flex; flex-direction: column; min-height: 0; }
@@ -69,5 +53,16 @@
 }
 .saisie { max-width: var(--largeur-conversation); margin: 0 auto; display: flex; gap: var(--e-2); }
 
-.erreur { color: var(--erreur); font-size: var(--taille-annexe); }
-.relance { display: flex; gap: var(--e-3); align-items: center; flex-wrap: wrap; }
+/* L'echec reste presentable (DIRECTION_DESIGN.md §3) : pas de bulle rouge, pas
+   de code technique. Un etat du fil, pas une alarme. */
+.echec {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--e-2);
+}
+.echecAide {
+  color: var(--texte-secondaire);
+  font-size: var(--taille-annexe);
+  line-height: var(--interligne-annexe);
+}

@@ -28,13 +28,18 @@ export async function sessionCourante(): Promise<string> {
   const existante = jar.get(COOKIE)?.value;
 
   if (existante) {
-    // Best effort : rafraichir la date d'acces ne doit pas faire echouer la
-    // requete de la personne si l'ecriture rate.
-    void supabase()
+    // Le rafraichissement de la date d'acces sert aussi de verification
+    // d'existence : un cookie peut survivre a sa ligne (base reinitialisee
+    // avant une demonstration, purge). Sans ce controle, la premiere ecriture
+    // du tour echoue sur la cle etrangere et la personne voit une erreur
+    // technique pour un etat qui doit se rejouer en silence.
+    const { data } = await supabase()
       .from("sessions")
       .update({ dernier_acces_le: new Date().toISOString() })
-      .eq("id", existante);
-    return existante;
+      .eq("id", existante)
+      .select("id")
+      .maybeSingle();
+    if (data) return existante;
   }
 
   const { data, error } = await supabase()

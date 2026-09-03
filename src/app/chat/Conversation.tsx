@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CarteTenue, type Tenue } from "@/components/CarteTenue";
 import { Dressing, type Piece } from "@/components/Dressing";
+import { Entete } from "@/components/Entete";
 import { ReponsesRapides } from "@/components/ReponsesRapides";
 import { Bouton, Bulle, Champ } from "@/components/primitives";
 import { lireFlux } from "@/hooks/lireFlux";
@@ -18,6 +19,30 @@ interface Tour {
  *  de sonder une route a intervalle regulier pour s'en apercevoir. */
 const TOUCHENT_LE_DRESSING = new Set(["enregistrer_vetement", "oublier_vetement"]);
 
+/**
+ * Les deux echecs de DIRECTION_DESIGN.md §5, distingues par ce que la personne
+ * a deja sous les yeux. Un titre en langage courant, une phrase qui dit quoi
+ * faire, une action — jamais de code technique, jamais de bulle rouge.
+ *
+ * La coupure en cours de reponse ne se traite pas comme une indisponibilite :
+ * dans un cas le debut du conseil est la et il s'agit d'avoir la suite, dans
+ * l'autre il n'y a rien et il s'agit de recommencer.
+ */
+const ECHECS = {
+  coupure: {
+    titre: "La reponse s'est arretee en chemin.",
+    aide: "Ce qui est arrive reste affiche. Relance pour avoir la suite.",
+    action: "Relancer",
+  },
+  indisponible: {
+    titre: "Mira ne repond pas pour le moment.",
+    aide: "Le modele est parfois surcharge quelques secondes.",
+    action: "Reessayer",
+  },
+} as const;
+
+type Echec = keyof typeof ECHECS;
+
 export function Conversation({ piecesInitiales }: { piecesInitiales: Piece[] }) {
   const [tours, setTours] = useState<Tour[]>([]);
   // Le dressing arrive deja rempli par le composant serveur : le charger dans
@@ -27,7 +52,7 @@ export function Conversation({ piecesInitiales }: { piecesInitiales: Piece[] }) 
   const [saisie, setSaisie] = useState("");
   const [conversationId, setConversationId] = useState<string>();
   const [encours, setEncours] = useState(false);
-  const [erreur, setErreur] = useState<string | null>(null);
+  const [echec, setEchec] = useState<Echec | null>(null);
   const [aRelancer, setARelancer] = useState<string | null>(null);
 
   const fil = useRef<HTMLDivElement>(null);
@@ -73,13 +98,14 @@ export function Conversation({ piecesInitiales }: { piecesInitiales: Piece[] }) 
   async function envoyer(message: string) {
     if (!message || encours) return;
     setSaisie("");
-    setErreur(null);
+    setEchec(null);
     setARelancer(null);
     setEncours(true);
     suitLeBas.current = true;
     setTours((t) => [...t, { de: "utilisateur", texte: message }, { de: "mira", texte: "" }]);
 
     let dressingTouche = false;
+    let recu = false;
     try {
       const reponse = await fetch("/api/chat", {
         method: "POST",
@@ -94,14 +120,20 @@ export function Conversation({ piecesInitiales }: { piecesInitiales: Piece[] }) 
       if (id) setConversationId(id);
 
       await lireFlux(reponse, (e) => {
-        if (e.type === "texte") majDernier((t) => ({ ...t, texte: t.texte + e.valeur }));
-        else if (e.type === "look") majDernier((t) => ({ ...t, tenue: e.look as Tenue }));
-        else if (e.type === "outil" && TOUCHENT_LE_DRESSING.has(e.nom)) dressingTouche = true;
-        else if (e.type === "erreur") { setErreur(e.message); setARelancer(message); }
+        if (e.type === "texte") {
+          recu = true;
+          majDernier((t) => ({ ...t, texte: t.texte + e.valeur }));
+        } else if (e.type === "look") {
+          recu = true;
+          majDernier((t) => ({ ...t, tenue: e.look as Tenue }));
+        } else if (e.type === "outil" && TOUCHENT_LE_DRESSING.has(e.nom)) {
+          dressingTouche = true;
+        } else if (e.type === "erreur") {
+          echouer(e.message, recu, message);
+        }
       });
     } catch (e) {
-      setErreur(e instanceof Error ? e.message : String(e));
-      setARelancer(message);
+      echouer(e instanceof Error ? e.message : String(e), recu, message);
     } finally {
       setEncours(false);
       if (dressingTouche) void chargerDressing();
@@ -113,15 +145,21 @@ export function Conversation({ piecesInitiales }: { piecesInitiales: Piece[] }) 
     }
   }
 
+  /** Le detail technique ne s'affiche jamais, mais il ne se perd pas non plus :
+   *  pendant une demonstration, la console est le seul endroit ou lire ce qui a
+   *  reellement casse. Le prefixe est stable pour rester greppable. */
+  function echouer(detail: string, dejaRecu: boolean, message: string) {
+    console.error("[mira] tour interrompu :", detail);
+    setEchec(dejaRecu ? "coupure" : "indisponible");
+    setARelancer(message);
+  }
+
   const dernier = tours[tours.length - 1];
   const montrerReponses = !encours && dernier?.de === "mira" && Boolean(dernier.tenue);
 
   return (
     <div className={styles.ecran}>
-      <header className={styles.entete}>
-        <p className={styles.marque}>Mira</p>
-        <a className={styles.lien} href="/profil">Ton profil</a>
-      </header>
+      <Entete page="chat" />
 
       <div className={styles.corps}>
         <aside className={styles.cote}>
@@ -158,12 +196,13 @@ export function Conversation({ piecesInitiales }: { piecesInitiales: Piece[] }) 
 
               {montrerReponses && <ReponsesRapides onChoisir={envoyer} desactive={encours} />}
 
-              {erreur && (
-                <div className={styles.relance}>
-                  <p className={styles.erreur}>Mira n&apos;a pas pu repondre.</p>
+              {echec && (
+                <div className={styles.echec} role="status">
+                  <p>{ECHECS[echec].titre}</p>
+                  <p className={styles.echecAide}>{ECHECS[echec].aide}</p>
                   {aRelancer && (
                     <Bouton variante="secondaire" onClick={() => envoyer(aRelancer)}>
-                      Relancer
+                      {ECHECS[echec].action}
                     </Bouton>
                   )}
                 </div>
