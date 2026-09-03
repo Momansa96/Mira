@@ -72,3 +72,11 @@
   line-height: var(--interligne-annexe);
   max-width: 52ch;
 }
+
+.reste { color: var(--texte-tertiaire); font-size: var(--taille-annexe); }
+
+.date {
+  color: var(--texte-tertiaire);
+  font-size: var(--taille-mention);
+  line-height: var(--interligne-mention);
+}

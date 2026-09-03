@@ -14,9 +14,26 @@ export interface Tenue {
  *  invalide passerait en CSS sans erreur et peindrait un carre transparent. */
 const HEX = /^#[0-9a-f]{3,8}$/i;
 
-export function CarteTenue({ tenue }: { tenue: Tenue }) {
+/** En version compacte, la carte tient dans une grille : trois pieces suffisent
+ *  a reconnaitre une tenue deja vue, et la justification appartient au fil ou
+ *  elle a ete donnee. */
+const PIECES_COMPACTE = 3;
+
+export function CarteTenue({
+  tenue,
+  compacte = false,
+  date,
+}: {
+  tenue: Tenue;
+  compacte?: boolean;
+  /** Deja mise en forme par l'appelant : formater une date dans un composant
+   *  rendu des deux cotes ferait diverger serveur et navigateur. */
+  date?: string;
+}) {
   const palette = (tenue.palette ?? []).filter((c) => HEX.test(c));
   const sousTitre = [tenue.style, tenue.ambiance].filter(Boolean).join(" · ");
+  const pieces = compacte ? tenue.pieces.slice(0, PIECES_COMPACTE) : tenue.pieces;
+  const reste = tenue.pieces.length - pieces.length;
 
   return (
     <article className={styles.carte}>
@@ -45,7 +62,7 @@ export function CarteTenue({ tenue }: { tenue: Tenue }) {
       )}
 
       <ul className={styles.pieces}>
-        {tenue.pieces.map((p, i) => (
+        {pieces.map((p, i) => (
           <li key={i} className={styles.piece}>
             <span>
               {[p.couleur, p.type].filter(Boolean).join(" ")}
@@ -56,14 +73,19 @@ export function CarteTenue({ tenue }: { tenue: Tenue }) {
             {p.possede && <span className={styles.possede}>tu l&apos;as</span>}
           </li>
         ))}
+        {reste > 0 && (
+          <li className={styles.reste}>et {reste} autre{reste > 1 ? "s" : ""}</li>
+        )}
       </ul>
 
-      {tenue.pourquoi && (
+      {!compacte && tenue.pourquoi && (
         <div>
           <p className={styles.libelle}>Pourquoi</p>
           <p className={styles.pourquoi}>{tenue.pourquoi}</p>
         </div>
       )}
+
+      {date && <p className={styles.date}>{date}</p>}
     </article>
   );
 }

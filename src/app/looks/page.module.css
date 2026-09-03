@@ -1,0 +1,37 @@
+/* Mes looks — DIRECTION_DESIGN.md §5. Une grille sobre suffit : l'ecran prouve
+   la memoire, il ne cherche pas a rivaliser avec le chat. */
+
+.ecran { display: flex; flex-direction: column; min-height: 100dvh; }
+
+.page {
+  flex: 1;
+  width: 100%;
+  max-width: var(--largeur-conversation);
+  margin: 0 auto;
+  padding: var(--e-6) var(--e-4) var(--e-16);
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-6);
+}
+
+.titre {
+  font-family: var(--police-display);
+  font-size: var(--taille-section);
+  line-height: var(--interligne-section);
+  font-weight: 400;
+}
+
+.vide { color: var(--texte-secondaire); max-width: 42ch; }
+
+/* Une seule colonne, y compris sur ecran large : une carte de tenue a besoin de
+   la largeur d'une ligne de texte, et la colonne de conversation est deja la
+   largeur juste pour la lire. Deux colonnes demanderaient une largeur maximale
+   hors des jetons. */
+.grille {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

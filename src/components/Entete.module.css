@@ -1,0 +1,20 @@
+.entete {
+  border-bottom: 1px solid var(--bordure);
+  padding: var(--e-3) var(--e-4);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--e-4);
+}
+
+.marque {
+  font-family: var(--police-display);
+  font-size: var(--taille-section);
+  line-height: var(--interligne-section);
+  font-weight: 400;
+  color: var(--encre);
+  text-decoration: none;
+}
+
+.liens { display: flex; gap: var(--e-4); }
+.lien { font-size: var(--taille-annexe); color: var(--focus); text-decoration: none; }
