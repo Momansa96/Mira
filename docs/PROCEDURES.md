@@ -332,7 +332,58 @@ Regles suivies pendant le J2 :
 
 ---
 
-## 10. A completer
+## 10. Pre-remplir la session de demonstration
+
+Une demonstration lancee sur un ecran vide ne montre pas la memoire, qui est
+precisement l'argument du produit. Le script `scripts/pre-remplir-demo.mjs`
+ecrit neuf pieces de dressing et trois looks sur une session existante.
+
+### Le piege : le cookie est httpOnly
+
+On ne choisit pas la session depuis le navigateur, et on ne la fabrique pas non
+plus : le cookie `mira_session` est `httpOnly`, donc invisible et non modifiable
+depuis la page. La sequence est donc **l'inverse de l'intuition** — la personne
+ouvre l'application d'abord, ce qui cree sa session, et on remplit ensuite.
+
+```bash
+# 1. Le testeur ouvre l'application sur son telephone (accueil -> Commencer).
+#    La session existe des que le profil express se termine ou se passe.
+
+# 2. Retrouver sa session. N'ecrit rien.
+npm run demo
+#    Sessions les plus recentes :
+#      1d64d256-6379-4215-bc77-8548e6a906c3   dernier acces 2026-09-02T22:27:17Z
+#      ...
+
+# 3. La remplir.
+npm run demo -- 1d64d256-6379-4215-bc77-8548e6a906c3
+#    Session ... remplie : 9 pieces, 3 looks.
+#    Retires avant reecriture : 0 pieces, 0 looks (...)
+```
+
+### Rejouable, et sans effacer le travail du modele
+
+Le script retire ses propres semis avant de reecrire, jamais toute la session.
+Les deux marqueurs qui les distinguent :
+
+| Marqueur | Pourquoi il est sur |
+|---|---|
+| `vetements.origine = 'saisie'` | Le modele ecrit toujours `'conversation'`, et aucune interface n'ecrit `'saisie'`. |
+| `looks.conversation_id is null` | `proposer_tenue` rattache toujours son look a la conversation en cours. |
+
+Verifie le 3 septembre 2026 : second passage sur la meme session, « Retires
+avant reecriture : 9 pieces, 3 looks », et le look issu d'une vraie conversation
+(« Bord de mer au coucher de soleil ») toujours present dans « Mes looks ».
+
+### Les looks sont inseres un par un
+
+Un `insert` groupe leur donne le meme `cree_le` a la milliseconde pres, et
+« Mes looks » trie dessus : l'ordre affiche devient arbitraire. Le script les
+insere du plus ancien au plus recent, dans l'ordre inverse de leur declaration.
+
+---
+
+## 11. A completer
 
 - Remesurer la progressivite du streaming en deploye sur un tour sans outil (§7).
 - Comparer avec Anthropic une fois la cle chargee.

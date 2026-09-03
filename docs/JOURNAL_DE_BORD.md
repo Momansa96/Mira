@@ -8,7 +8,7 @@ Il est ecrit pour qu'on puisse s'y remettre dans trois semaines sans rien recons
 et pour ne pas refaire deux fois les memes erreurs. Les procedures qui marchent vivent a
 cote, dans `PROCEDURES.md`.
 
-Periode couverte : **1er et 2 septembre 2026.**
+Periode couverte : **du 1er au 3 septembre 2026.**
 
 ---
 
@@ -110,7 +110,7 @@ qu'elle ne se retrouve.
 | `/call/` ne remonte aucun message d'erreur | Ce protocole masque les erreurs (`data: null`) la ou `/queue/join` les expose | Batir l'adaptateur sur `/call/` aurait laisse `generations.erreur` vide en permanence |
 | Test invalide sur `fn_index: 3` | Valeur devinee. La vraie etait **6**, lisible dans `Client(...).endpoints` | Une valeur devinee produit un test qui ne teste rien |
 
-### 4.2 Sur le produit actuel (J1 a J3)
+### 4.2 Sur le produit actuel (J1 a J4)
 
 | Symptome | Cause reelle | Correction |
 |---|---|---|
@@ -126,7 +126,37 @@ qu'elle ne se retrouve.
 | Mira repond « c'est note » sans rien enregistrer | Aucun outil ne permettait de **retirer** une piece | Outil `oublier_vetement` rendant le **nombre reel** de lignes supprimees, plus la regle 5 du prompt : ne jamais confirmer sans avoir appele l'outil |
 | Le linter refuse un `setState` dans un effet | Il avait raison sur le fond, et l'architecture le disait deja : un composant serveur lit la base directement | Dressing pre-rempli cote serveur, helper `sessionExistante` qui lit sans jamais poser de cookie |
 
-### 4.3 Un incident de secret
+### 4.3 Deux defauts trouves en dessinant les etats d'echec (J4)
+
+Les etats d'echec ne sont pas de l'habillage : les dessiner oblige a se demander **ce qui
+casse reellement**, et deux defauts sont sortis de la, tous deux invisibles sur le chemin
+nominal.
+
+**Un cookie peut survivre a sa ligne.** `sessionCourante` rafraichissait la date d'acces
+sans regarder si l'ecriture avait touche quelque chose. Un cookie valide pointant vers une
+session absente — base reinitialisee avant une demonstration, purge — passait donc sans
+bruit, et le tour echouait plus loin, sur la cle etrangere de `conversations`. La personne
+aurait vu une erreur technique pour un etat que le design traite explicitement : « Session
+perdue → aucun message d'erreur, un accueil neuf. » Corrige en faisant du rafraichissement
+la verification elle-meme (`.select("id")` sur l'`update`) : zero ligne, on recree en
+silence.
+
+**Un seul message d'echec pour deux situations opposees.** L'interface affichait « Mira
+n'a pas pu repondre » qu'il y ait deja la moitie d'un conseil a l'ecran ou rien du tout.
+Ce ne sont pas les memes actions : dans un cas on veut la **suite**, dans l'autre on veut
+**recommencer**. Deux etats distingues par un simple drapeau « a-t-on recu quelque
+chose ». Le detail technique, lui, part en console sous un prefixe stable `[mira]` — il ne
+s'affiche jamais, mais pendant une demonstration c'est le seul endroit ou le lire.
+
+### 4.4 Une route prevue qui n'a pas ete construite (J4)
+
+`ARCHITECTURE.md` promettait `/api/looks`. L'ecran « Mes looks » est un composant serveur :
+il lit Supabase directement, comme le dressing initial. La route n'aurait eu **aucun
+appelant** — du code mort qui donne l'illusion d'une fonctionnalite, et une seconde source
+de verite a maintenir. Le document a ete corrige plutot que le code complete. Meme sort
+pour `/api/conversations`, et pour le hook `useChat` qui n'aurait eu qu'un seul appelant.
+
+### 4.5 Un incident de secret
 
 Une **chaine de connexion Postgres, mot de passe compris**, s'est retrouvee collee dans
 `.env.example` — le seul fichier `.env` suivi par git. Deux causes cumulees : la page

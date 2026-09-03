@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "modeles": "node --env-file=.env.local scripts/lister-modeles.mjs"
+    "modeles": "node --env-file=.env.local scripts/lister-modeles.mjs",
+    "demo": "node --env-file=.env.local scripts/pre-remplir-demo.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.123.0",

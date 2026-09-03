@@ -135,14 +135,21 @@ create index on looks (session_id, cree_le desc);
 |---|---|---|
 | `/api/session` | `POST` | Cree la session et pose le cookie. Idempotent. |
 | `/api/profil` | `GET` `PUT` | Lit et enregistre le profil express. |
-| `/api/conversations` | `GET` `POST` | Liste les conversations, en cree une. |
-| `/api/conversations/[id]/messages` | `GET` | Historique d'une conversation. |
 | `/api/chat` | `POST` | **Le coeur.** Prend un message, rend un flux. |
-| `/api/vetements` | `GET` `POST` `DELETE` | Le dressing. |
-| `/api/looks` | `GET` | Les tenues enregistrees. |
+| `/api/vetements` | `GET` `DELETE` | Le dressing. |
 
 Toutes rendent `403` si la session du cookie ne possede pas la ressource demandee. Aucune
 n'accepte un identifiant de session dans son corps.
+
+**Il n'y a pas de route pour ce qu'un composant serveur peut lire lui-meme.** « Mes looks »
+et l'etat initial du dressing sont rendus par des composants serveur qui interrogent
+Supabase directement — une route `/api/looks` que personne n'appellerait serait du code
+mort, et une seconde source de verite a maintenir. Le dressing garde `/api/vetements`
+parce que la conversation, elle, le relit et le modifie depuis le navigateur.
+
+Les routes `/api/conversations` et `/api/conversations/[id]/messages`, prevues dans les
+premieres versions de ce document, n'existent pas : une conversation vit le temps d'un
+onglet, et personne n'a besoin de la rouvrir avant l'arret de dimanche.
 
 ---
 
@@ -225,8 +232,8 @@ src/
     api/...                   routes serveur
   components/                 primitives et composants partages
   config/prompt-systeme.ts    le prompt
-  hooks/useChat.ts            flux, etat, outils
-  lib/                        supabase serveur, session, anthropic
+  hooks/lireFlux.ts           lecture du flux NDJSON
+  lib/                        supabase serveur, session, fournisseur de modele
   theme/tokens.css            les jetons de DIRECTION_DESIGN.md
 ```
 
@@ -235,8 +242,11 @@ Un composant utilise par un seul ecran reste pres de cet ecran ; il ne remonte d
 
 ### Etat
 
-- **`useChat(conversationId)`** est le seul detenteur de l'etat de la conversation :
-  messages, message en cours de streaming, look en cours de materialisation, statut.
+- **`chat/Conversation.tsx`** est le seul detenteur de l'etat de la conversation :
+  messages, message en cours de streaming, look en cours de materialisation, statut. Un
+  hook `useChat` avait ete prevu ; il aurait ete un hook a un seul appelant, donc une
+  indirection sans gain. Seule la lecture du flux est sortie, dans `hooks/lireFlux.ts`,
+  parce qu'elle se teste et se relit independamment de l'ecran.
 - Le dressing est un etat separe, rafraichi **quand le flux annonce un
   `enregistrer_vetement`** — pas par un intervalle de sondage. Le flux sait deja, il suffit
   de l'ecouter.

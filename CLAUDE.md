@@ -12,14 +12,18 @@ npm run dev      # developpement local
 npm run build    # build de production, inclut le typecheck
 npm run lint     # eslint
 npx tsc --noEmit # typecheck seul
+npm run modeles  # liste les modeles reellement servis par la cle
+npm run demo     # sessions recentes ; avec un uuid, pre-remplit la demonstration
 ```
 
-Pas encore de tests : ils arriveront avec le J2 si la boucle d'outils le justifie.
+Quatre ecrans : `page.tsx` (accueil), `profil/` (profil express), `chat/` (le produit),
+`looks/` (mes looks). Le banc de mesure du J1 et sa route `verification-boucle` ont ete
+retires une fois V1 repondue et consignee dans `docs/PROCEDURES.md`.
 
-`src/app/page.tsx` est le **banc du J1**, pas le produit : il sert a lancer la verification
-V1 depuis un navigateur reel et a eprouver le streaming. Il est remplace au J2 par le vrai
-chat, et `src/app/api/verification-boucle/route.ts` se supprime une fois la mesure consignee
-dans `docs/PROCEDURES.md`.
+**Pas de tests automatises, et c'est une decision.** La boucle d'outils ne se prouve qu'en
+deploye contre un vrai modele — un test qui mocke le fournisseur prouverait l'appel, pas le
+declenchement, qui est precisement le risque. Les epreuves sont scriptees et consignees
+dans `docs/PROCEDURES.md` (§8 les cinq formulations, §10 le pre-remplissage).
 
 Remote : GitHub (`Momansa96/Mira`), pas GitLab. **Mira est un side project de demonstration,
 hors perimetre Sprintalys** : le suivi de tickets GitLab de la convention §1 ne s'applique
