@@ -10,7 +10,6 @@ export type Evenement =
   | { type: "texte"; valeur: string }
   | { type: "outil"; nom: string; entree: unknown }
   | { type: "look"; look: unknown }
-  | { type: "mesure"; libelle: string; ms: number }
   | { type: "fin" }
   | { type: "erreur"; message: string };
 

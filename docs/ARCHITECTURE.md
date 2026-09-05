@@ -125,8 +125,8 @@ create index on looks (session_id, cree_le desc);
 - **`looks.conversation_id` est `on delete set null`**, pas `cascade` : un look survit a sa
   conversation, c'est tout l'interet de l'onglet « Mes looks ».
 - **Aucune trace d'appel d'outil en base.** Seuls leurs effets sont persistes. Rejouer une
-  conversation depuis `messages` ne rejoue pas les outils, et c'est voulu : l'etat courant du
-  garde-robe fait autorite, pas l'historique.
+  conversation depuis `messages` ne rejoue pas les outils, et c'est voulu : l'etat courant de
+  la garde-robe fait autorite, pas l'historique.
 - **Le message utilisateur s'ecrit avant l'appel au modele.** Si le flux casse, la
   conversation garde un message sans reponse. C'est un etat valide : l'interface propose de
   relancer, elle n'affiche pas d'erreur.

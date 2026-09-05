@@ -13,9 +13,16 @@ C'est la question. Mira y repond en discutant : elle demande le contexte, propos
 complete, et explique **pourquoi** cette tenue-la. Au fil de la conversation, elle retient
 le style de la personne et ce qu'elle possede deja.
 
-La promesse tient en une ligne, affichee sur le premier ecran :
+La promesse a d'abord ete formulee comme une accroche — « Ton style. Tes occasions. Ton
+Personal Shopper IA. » Elle ne s'affiche plus : le premier ecran fait dire bonjour a Mira
+plutot que d'expliquer ce qu'elle est.
 
-> Ton style. Tes occasions. Ton Personal Shopper IA.
+> Bonjour, moi c'est Mira.
+> Je suis la pour t'aider a trouver ton style.
+
+Une page qui explique ce qu'est un Personal Shopper IA se lit ; une styliste qui dit
+bonjour se repond. C'est la seule difference qui compte dans les cinq premieres secondes,
+et elle ne coute rien.
 
 ---
 
@@ -77,13 +84,13 @@ un **effet de bord de l'usage**, jamais une corvee prealable.
 
 | Element | Detail |
 |---|---|
-| Accueil | La promesse, un exemple de conversation, un bouton pour commencer. |
-| Profil express | Quatre questions, **passables**. Style, couleurs aimees, couleurs evitees, niveau d'elegance. |
+| Accueil | Le portrait de Mira, son bonjour, un bouton et quatre amorces qui ouvrent la conversation deja ecrite. |
+| Profil express | Quatre questions, **passables**. Style, couleurs aimees, couleurs evitees, niveau d'elegance. Deplace hors du chemin d'entree, sous « Mon style ». |
 | Chat en streaming | Le coeur. Personnalite affirmee, questions de cadrage avant la proposition. |
 | Carte de tenue | Rendue par outil : titre, style, ambiance, palette, pieces, pourquoi. |
-| Reponses rapides | « Une autre proposition », « plus elegant », « plus decontracte », « avec ce que j'ai ». |
+| Reponses rapides | « J'aime ce look », « Modifier », « Une autre idee », « Avec ce que j'ai ». Chacune part comme un message ordinaire. |
 | Garde-robe | Panneau lateral (bandeau sur mobile), alimente par la conversation. Suppression possible. |
-| Mes looks | Les tenues enregistrees, consultables hors conversation. |
+| Mes looks | Les tenues enregistrees, consultables hors conversation, au bas de « Mon style ». |
 | Session anonyme | Cookie httpOnly. Pas de compte, pas de mot de passe, pas d'email. |
 
 ### Dehors, explicitement
@@ -126,27 +133,42 @@ Ordre de grandeur, a verifier au J1 sur une vraie conversation.
   milliers a quelques dizaines de milliers de jetons cumules.
 - Dix testeurs, trois conversations chacun : **quelques dollars pour le week-end entier.**
 
-Le levier si ca derape : Claude Haiku 4.5 pour les tours de cadrage, un modele plus capable
-uniquement pour la proposition de tenue. A ne mettre en place que si la mesure du J1 le
-justifie — sinon c'est de la complexite pour rien.
+**Ce qui s'est passe : le produit tourne sur Gemini, pas sur Anthropic.** Le palier gratuit
+a rendu la question du cout en dollars sans objet, et l'a remplacee par un plafond en
+requetes — `GenerateRequestsPerDayPerProjectPerModel-FreeTier` vaut **20 requetes par jour
+et par modele**, soit environ 120 par jour a travers la chaine de repli, soit 60 a 80 tours
+de conversation tous testeurs confondus (`PROCEDURES.md` §6). C'est ce chiffre-la qui borne
+la seance du samedi, pas la facture.
 
-Le vrai plafond n'est pas le cout, c'est la **duree maximale d'une fonction Vercel** avec
-une boucle d'outils. Verification bloquante au J1 (voir `PLAN_DEVELOPPEMENT.md`).
+Le levier si ca derape reste ecrit et non arme : Claude Haiku 4.5 pour les tours de
+cadrage, un modele plus capable uniquement pour la proposition de tenue. L'adaptateur
+Anthropic existe (`src/lib/fournisseur-anthropic.ts`), la bascule est une ligne dans
+`src/lib/fournisseur.ts`.
+
+Le plafond de duree, lui, a ete leve : **V1 a repondu oui** avec deux allers-retours
+d'outil (`PROCEDURES.md` §5). Ce n'est plus la duree qui menace le tour, c'est la latence
+percue — 21 a 31 s avant le premier caractere (`PROCEDURES.md` §11).
 
 ---
 
 ## 7. Risques
 
-| # | Risque | Parade |
-|---|---|---|
-| 1 | La boucle d'outils depasse la duree d'une fonction Vercel | Mesure au J1, avant tout le reste. Repli : un seul aller-retour d'outil maximum par tour. |
-| 2 | Le modele propose des tenues generiques et plates | Le prompt systeme est un livrable a part entiere, itere sur de vraies conversations au J2 et J4. |
-| 3 | Le modele n'appelle jamais l'outil garde-robe | Description d'outil explicite, plus une consigne de prompt. A eprouver au J2 sur cinq formulations differentes. |
-| 4 | Le streaming se comporte mal derriere le proxy Vercel | Verifie au J1 en meme temps que le risque 1. |
-| 5 | La demo est jolie mais vide devant un testeur | La garde-robe et « mes looks » sont pre-remplis pour la session de demonstration du testeur principal. |
+| # | Risque | Parade | Ou il en est |
+|---|---|---|---|
+| 1 | La boucle d'outils depasse la duree d'une fonction Vercel | Mesure au J1, avant tout le reste. Repli : un seul aller-retour d'outil maximum par tour. | **Ecarte.** V1 repondue oui, deux allers-retours (`PROCEDURES.md` §5). |
+| 2 | Le modele propose des tenues generiques et plates | Le prompt systeme est un livrable a part entiere, itere sur de vraies conversations au J2 et J4. | **Ouvert**, et c'est le seul qui le reste. Ne se juge qu'au test de samedi. |
+| 3 | Le modele n'appelle jamais l'outil garde-robe | Description d'outil explicite, plus une consigne de prompt. A eprouver au J2 sur cinq formulations differentes. | **Eprouve** : quatre cas sur cinq du premier coup, le cinquieme a revele un outil manquant, corrige (`PROCEDURES.md` §8). |
+| 4 | Le streaming se comporte mal derriere le proxy Vercel | Verifie au J1 en meme temps que le risque 1. | **Ecarte cote Vercel** — aucun tamponnage. Mais le fournisseur, lui, ne diffuse pas progressivement (`PROCEDURES.md` §11). |
+| 5 | La demo est jolie mais vide devant un testeur | La garde-robe et « mes looks » sont pre-remplis pour la session de demonstration du testeur principal. | **Traite** : `npm run demo` ecrit neuf pieces et trois looks, rejouable (`PROCEDURES.md` §10). |
 
 Le risque 2 est le plus grave et le moins technique : une demo qui marche mais dont les
 conseils sont fades ne montre rien. C'est la ou va le temps qui reste.
+
+**Un sixieme risque n'avait pas ete prevu et s'est realise : la latence.** 21 a 31 secondes
+avant le premier caractere, contre les deux secondes que `PLAN_DEVELOPPEMENT.md` §8 posait
+en seuil. Elle ne se reduit pas d'ici dimanche — la reflexion est obligatoire des qu'il y a
+des outils, et il y en a toujours. La parade est de design, pas de code : l'attente est
+devenue un moment de personnage.
 
 ---
 

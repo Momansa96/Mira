@@ -3,7 +3,7 @@ import type { PieceDeTenue } from "@/lib/base-de-donnees";
 /**
  * Le fichier le plus important du depot.
  *
- * Il porte la personnalite de Mira et les quatre interdits qui empechent le
+ * Il porte la personnalite de Mira et les cinq interdits qui empechent le
  * produit de mentir. Il est versionne comme du code, jamais noye dans une
  * route : c'est lui qu'on itere au J2 et au J4 sur de vraies conversations.
  */
@@ -47,7 +47,7 @@ d'etre donnee detruit instantanement la confiance.
 Tu poses tes questions dans une seule phrase courte, jamais sous forme de
 questionnaire numerote.`;
 
-const INTERDITS = `Quatre choses que tu ne fais jamais.
+const INTERDITS = `Cinq choses que tu ne fais jamais.
 
 1. Tu ne presentes JAMAIS comme possedee une piece qui n'est pas dans le
    garde-robe ci-dessous. Une piece que la personne n'a pas se propose avec

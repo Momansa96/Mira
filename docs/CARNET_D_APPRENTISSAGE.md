@@ -125,7 +125,7 @@ Alors comment Mira enregistre-t-elle un vetement ?
 
 Elle ne l'enregistre pas. Elle **demande** qu'on l'enregistre.
 
-On lui a decrit quatre fonctions dans `src/lib/outils.ts:19-116`. Une description d'outil,
+On lui a decrit quatre fonctions dans `src/lib/outils.ts:19-123`. Une description d'outil,
 c'est un nom, une phrase qui dit quand l'utiliser, et la forme de ses arguments :
 
 ```ts
@@ -146,7 +146,7 @@ appel : enregistrer_vetement { type: "pantalon", couleur: "bleu", style: "decont
 ```
 
 C'est tout. Rien n'est encore ecrit. C'est **notre code** qui recoit cette demande et
-decide d'y donner suite — `src/lib/outils.ts:132` :
+decide d'y donner suite — `src/lib/outils.ts:139` :
 
 ```ts
 export async function executer(appel: AppelOutil, ctx: Contexte): Promise<Effet> {
@@ -254,9 +254,17 @@ appels reseau au modele.
 - **3 appels** : deux vagues d'outils. Elle enregistre des vetements, prend connaissance
   du resultat, puis propose la tenue.
 
-C'est la colonne « Tours serveur » de la mesure V1 consignee dans `PROCEDURES.md` :
+C'est la colonne « Tours serveur » de la mesure V1 consignee dans `PROCEDURES.md` §5 :
 `5446 / 1906 / 1182` ms, trois nombres pour trois appels, dans un tour a deux
 allers-retours.
+
+**Ces trois nombres disent le compte, pas la duree.** V1 tournait sur un outil factice et
+un prompt minimal, sans profil ni garde-robe injectes. Sur le produit reel, mesure le
+3 septembre (`PROCEDURES.md` §11), le premier caractere arrive entre **21 et 31 secondes**
+— dix a quinze fois au-dessus. La cause tient a la partie 9 : la reflexion est obligatoire
+des qu'il y a des outils, les outils sont toujours declares, donc chaque tour paie la
+latence complete de reflexion avant d'emettre quoi que ce soit. Lire V1 comme une mesure
+de latence est l'erreur que ce projet a commise.
 
 ---
 
@@ -337,9 +345,10 @@ reponse. Ce qui ramene a parser du markdown — qui casse au premier ecart de fo
 casse silencieusement. Avec des evenements types, une carte de tenue est un evenement
 `look`, jamais une suite de caracteres a reconnaitre.
 
-**Tuyau 3 — le navigateur.** `Conversation.tsx:96-101` : chaque evenement recu met a jour
-l'etat React. Un evenement `texte` s'ajoute a la bulle en cours ; un evenement `look`
-remplit la carte.
+**Tuyau 3 — le navigateur.** `Conversation.tsx:137-149` : chaque evenement recu met a jour
+l'etat React. Un evenement `texte` s'allonge au texte en cours, un evenement `look` remplit
+la carte, un evenement `outil` signale qu'il faut relire la garde-robe, un evenement
+`erreur` bascule le tour dans l'etat d'echec.
 
 Deux pieges appris ici :
 
@@ -446,19 +455,19 @@ code.
 
 ## 11. Prompt systeme contre historique : la distinction qui evite un bug lent
 
-Ou mettre le dressing de la personne ? Deux endroits possibles, et un seul juste.
+Ou mettre la garde-robe de la personne ? Deux endroits possibles, et un seul juste.
 
-Le reflexe serait de le pousser dans l'historique, comme un message. Ca marche — puis ca
-pourrit. L'historique est **cumulatif** : le dressing envoye au tour 1 y reste au tour 10,
-avec les trois pieces qu'il contenait alors. Dix messages plus tard, Mira raisonne sur un
-etat perime, et rien ne signale l'erreur.
+Le reflexe serait de la pousser dans l'historique, comme un message. Ca marche — puis ca
+pourrit. L'historique est **cumulatif** : la garde-robe envoyee au tour 1 y reste au
+tour 10, avec les trois pieces qu'elle contenait alors. Dix messages plus tard, Mira
+raisonne sur un etat perime, et rien ne signale l'erreur.
 
-Le prompt systeme, lui, est **reconstruit a chaque appel**. D'ou `prompt-systeme.ts:111` :
+Le prompt systeme, lui, est **reconstruit a chaque appel**. D'ou `prompt-systeme.ts:116` :
 
 ```ts
 return [ PERSONNALITE, CADRAGE, INTERDITS, OUTILS,
   `Ce que tu sais d'elle...`,
-  `Son dressing, tel qu'il est A CET INSTANT :\n${d}`,
+  `Sa garde-robe, telle qu'elle est A CET INSTANT :\n${d}`,
 ].join("\n\n");
 ```
 
@@ -466,9 +475,9 @@ La regle generale, qui vaut au-dela de Mira :
 
 - **Dans l'historique** : ce qui s'est passe, et qui ne changera plus. Les messages.
 - **Dans le prompt systeme** : l'etat courant, celui qui doit toujours etre a jour. Le
-  profil, le dressing, la date.
+  profil, la garde-robe, la date.
 
-Et le complement, `prompt-systeme.ts:123` : quand `proposer_tenue` produit une carte, une
+Et le complement, `prompt-systeme.ts:128` : quand `proposer_tenue` produit une carte, une
 trace texte `[tenue proposee : ...]` est ajoutee a l'historique. Sans elle, au tour
 suivant, Mira ne saurait pas ce qu'elle vient de proposer — puisque la carte n'est pas du
 texte, et que seul du texte entre dans l'historique.
@@ -491,10 +500,11 @@ de ce qui est produit ; effet direct sur la troncature (partie 9).
 **Le temps.** 60 secondes de fonction Vercel. Independant des deux autres.
 
 Et la ligne de conduite du `CLAUDE.md` : « Le serveur est reserve a ce qu'il est seul a
-pouvoir faire. » La page d'accueil (`src/app/page.tsx`) montre une carte de tenue
-**statique**, ecrite en dur. Elle ne coute pas une requete. Faire generer par le modele une
-tenue de demonstration identique a chaque visite aurait vide le quota avant la premiere
-vraie conversation.
+pouvoir faire. » La page d'accueil (`src/app/page.tsx`) est **entierement statique** : le
+portrait de Mira, une phrase d'accueil et quatre amorces de conversation ecrites en dur.
+Elle n'appelle pas le modele, donc elle ne coute pas une requete. Faire generer une tenue
+de demonstration a chaque visite aurait vide le quota avant la premiere vraie
+conversation.
 
 ---
 
@@ -536,5 +546,5 @@ vraie conversation.
 
 ---
 
-*Ecrit le 2 septembre 2026. Si le code a change et que ce document dit autre chose, c'est
-le document qui a tort.*
+*Ecrit le 2 septembre 2026, relu contre le code le 5 septembre 2026. Si le code a change
+et que ce document dit autre chose, c'est le document qui a tort.*

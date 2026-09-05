@@ -8,7 +8,7 @@ Il est ecrit pour qu'on puisse s'y remettre dans trois semaines sans rien recons
 et pour ne pas refaire deux fois les memes erreurs. Les procedures qui marchent vivent a
 cote, dans `PROCEDURES.md`.
 
-Periode couverte : **du 1er au 3 septembre 2026.**
+Periode couverte : **du 1er au 3 septembre 2026**, section 7 relue le 5 septembre.
 
 ---
 
@@ -261,13 +261,17 @@ que la production. Il n'existe pas de mode gratuit pour developper.
 
 ## 7. Ce qui reste ouvert
 
-- **La progressivite du streaming cote modele.** Vercel ne tamponne pas, c'est acquis. Le
-  regroupement vient du fournisseur ou du SDK, et le test qui aurait tranche — un appel
-  brut en `?alt=sse` — a lui-meme pris un `503`. C'est le levier n°2 du produit.
+- ~~**La progressivite du streaming cote modele.**~~ **Referme le 3 septembre**, par la
+  negative : deux fragments a 130 ms d'ecart apres 31 secondes de silence (§4.5). Ce n'est
+  pas notre chaine, c'est le fournisseur, et il emet en fin de generation. Ce qui reste
+  ouvert n'est plus la question mais son seul levier connu : **comparer avec Anthropic**.
 - **Le palier gratuit ne peut pas porter la seance du samedi.** Environ 120 requetes par
-  jour pour dix testeurs et le developpement reunis. Une cle Anthropic a 5 $ est prevue
-  avant vendredi.
+  jour pour dix testeurs et le developpement reunis. Une cle Anthropic a 5 $ etait prevue
+  avant vendredi ; **elle n'a pas ete branchee** — `fournisseur()` rend toujours Gemini.
+  C'est le risque le plus concret du test de samedi, et il se leve en une ligne.
 - **La passe telephone reelle (H5)** n'est pas simulable : barre de saisie sous le clavier,
   arret du defilement automatique, hauteur volee par le bandeau du dressing.
+- **L'arret de dimanche** (`PLAN_DEVELOPPEMENT.md` §7), dont la revocation de la cle. C'est
+  la seule etape restante qui coute de l'argent si on l'oublie.
 - **La branche `chore/verification-moteur-j0`**, cinq commits jamais fusionnes, valeur
   d'archive uniquement.

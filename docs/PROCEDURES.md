@@ -169,8 +169,9 @@ serait duplique par une reprise.
 
 ## 5. V1 — REPONDUE : la boucle d'outils tient sur Vercel
 
-Route de mesure : `POST /api/verification-boucle`, a supprimer maintenant que la
-mesure est acquise.
+Route de mesure : `POST /api/verification-boucle`. **Supprimee depuis**, la mesure
+etant acquise : un banc qui survit a sa question devient du code que personne ne
+relit et que la CI construit quand meme.
 
 **Mesures du 2 septembre 2026 sur `https://mira-five-rosy.vercel.app`**, region
 `iad1`, trois tirs consecutifs :
@@ -249,14 +250,19 @@ servis. Les modeles 3.x et `gemma-4-31b-it` repondent.
 
 ---
 
-## 7. Point ouvert : la progressivite du streaming cote modele
+## 7. REPONDU : la progressivite du streaming cote modele n'existe pas
 
-Tranche a moitie. **Vercel ne tamponne pas** (§5), c'est acquis. En revanche, la
-mesure du 2 septembre en local montrait sept fragments arrives dans un intervalle
-de 4 ms : c'est le fournisseur ou le SDK qui regroupe, pas notre chaine.
+**Vercel ne tamponne pas** (§5), c'est acquis. La question restante etait de savoir
+qui regroupait les fragments : notre chaine, ou le fournisseur.
 
-A remesurer en deploye sur un tour **sans outil**, quand le quota le permettra, et
-a comparer avec Anthropic. C'est le levier n°2 de `DIRECTION_DESIGN.md` §1.
+La mesure du 2 septembre en local montrait sept fragments dans un intervalle de
+4 ms. Celle du 3 septembre **en deploye** (§11) a tranche : deux fragments a 130 ms
+d'ecart, apres 31 secondes de silence. **C'est le fournisseur qui regroupe**, et il
+le fait en fin de generation. Le streaming existe dans notre code et n'existe pas a
+l'ecran.
+
+Reste a comparer avec Anthropic, seul levier connu sur ce chiffre — c'est le
+levier n°2 de `DIRECTION_DESIGN.md` §1, et il attend la cle.
 
 ---
 
@@ -289,7 +295,7 @@ comportement correct. **Un critere de test mal pose fabrique une regression.**
 Aucun outil ne permettait de **retirer** une piece. Pire : Mira a repondu
 « C'est note » alors que rien n'avait ete ecrit — exactement l'interdit de la
 convention, ne jamais confirmer ce qui n'est pas ecrit. L'interface aurait
-ensuite persiste ce mensonge en affichant un dressing inchange.
+ensuite persiste ce mensonge en affichant une garde-robe inchangee.
 
 Deux corrections, verifiees ensemble :
 
@@ -310,7 +316,7 @@ Deux corrections, verifiees ensemble :
   Mira : « Il te reste quoi comme bas pour aller avec la chemise blanche ? »
 ```
 
-Dressing final : la chemise blanche seule. Le pantalon est parti, et Mira
+Garde-robe finale : la chemise blanche seule. Le pantalon est parti, et Mira
 n'affirme plus rien qu'elle n'ait enregistre.
 
 ---

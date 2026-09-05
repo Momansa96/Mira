@@ -8,6 +8,25 @@ Calendrier de reference : **J1 mercredi 2 septembre → arret dimanche 6 septemb
 
 ---
 
+## 0. Ou on en est — au 5 septembre 2026 (J4, jour du test)
+
+**Ce qui suit est le plan tel qu'il a ete arrete a froid le 1er septembre. Il ne se
+reecrit pas** : sa valeur tient a ce qu'il a ete decide avant de savoir. Cet encart dit
+seulement ce que la realite en a fait, pour qu'on ne le relise pas comme s'il etait encore
+a jour. Le detail des mesures est dans `PROCEDURES.md`, les changements d'avis dans
+`JOURNAL_DE_BORD.md`.
+
+| Ce que le plan disait | Ce qui s'est passe |
+|---|---|
+| **H1** : cle Anthropic, facturation a l'usage | **Le produit tourne sur Gemini**, palier gratuit. L'adaptateur Anthropic est ecrit mais pas branche : la bascule est une ligne dans `src/lib/fournisseur.ts`. La contrainte n'est plus le dollar, c'est 20 requetes/jour/modele. |
+| **V1** : la boucle tient-elle dans une fonction Vercel ? | **Oui**, avec deux allers-retours (§5 de `PROCEDURES.md`). Premiere branche du tableau §3, le plan s'est deroule tel qu'ecrit. Le banc de mesure et sa route ont ete supprimes. |
+| **J1 a J4** : le contenu des journees | Fait, dans l'ordre. Deux ecarts : le **profil express** a quitte le chemin d'entree pour « Mon style », et l'accueil ne montre pas d'extrait de conversation mais le portrait de Mira et quatre amorces. |
+| **§8** : « si le premier caractere depasse deux secondes, c'est la que va l'effort » | **21 a 31 secondes** mesurees le 3 septembre. Le seuil est depasse d'un facteur dix a quinze, et la cause est structurelle : la reflexion est obligatoire des qu'il y a des outils. L'effort est donc alle **couvrir** l'attente, pas la reduire. |
+| **§9** : ordre de coupe | Rien n'a ete coupe. « Mes looks » existe, le profil express aussi, l'accueil est soigne. |
+| **Dimanche** (§7) | **A faire.** Revoquer la cle, mettre le deploiement hors ligne, ecrire les observations le jour meme. C'est la seule etape qui coute de l'argent si on la saute. |
+
+---
+
 ## 1. Actions humaines bloquantes
 
 Elles ne sont pas des taches, ce sont des **prerequis**. Chacune bloque un jour precis ; une

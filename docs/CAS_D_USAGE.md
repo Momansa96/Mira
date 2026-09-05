@@ -34,14 +34,25 @@ place, sans me faire un cours de mode.*
 
 ### CU-01 — Arriver et commencer
 
-Ines ouvre le lien. Elle lit la promesse et un exemple de conversation reelle. Elle appuie
-sur « Commencer ».
+Ines ouvre le lien. Ce n'est pas une page qui explique le produit : c'est Mira qui dit
+bonjour. Un portrait, « Bonjour, moi c'est Mira », et deux chemins — « Parler a Mira », ou
+l'une des quatre amorces (« Un date », « Une soiree », « Un evenement », « Je ne sais pas
+quoi porter ») qui ouvre la conversation avec le premier message deja ecrit.
 
-- **Ecrit** : une ligne `sessions`, et le cookie httpOnly correspondant.
+- **Ecrit** : rien. L'accueil est statique et ne pose pas de cookie — poser un `Set-Cookie`
+  sur une page mise en cache le partagerait entre visiteurs. La ligne `sessions` et le
+  cookie httpOnly naissent au premier appel de route, donc au premier message.
 - **Point critique** : aucun compte, aucun email, aucune permission demandee. Le delai entre
-  l'ouverture du lien et le premier champ de saisie decide de tout le reste.
+  l'ouverture du lien et le premier champ de saisie decide de tout le reste. Les amorces
+  existent pour ca : elles suppriment le moment ou l'on ne sait pas quoi taper, qui est le
+  vrai point d'abandon.
 
 ### CU-02 — Repondre au profil express (ou le passer)
+
+**Ce parcours n'est plus sur le chemin d'entree.** Il vit a `/style/questions`, atteint
+depuis « Mon style ». L'accueil menait autrefois droit dessus ; quatre ecrans de questions
+entre le lien et la premiere phrase de Mira retardaient exactement ce qu'on veut montrer.
+Mira apprend maintenant la meme chose en discutant, via `mettre_a_jour_profil`.
 
 Quatre questions, une par ecran, chacune avec des choix proposes et la possibilite d'ecrire
 librement. Un lien « Passer » visible sur chaque ecran.
@@ -50,7 +61,7 @@ librement. Un lien « Passer » visible sur chaque ecran.
    creatif — plusieurs choix possibles)
 2. Les couleurs que tu portes le plus ?
 3. Celles que tu evites ?
-4. Tu preferes etre plutot discrete ou plutot remarquee ?
+4. Tu preferes passer inapercu ou qu'on te remarque ?
 
 - **Ecrit** : une ligne `profils` liee a la session.
 - **Point critique** : le profil est **facultatif**. S'il est passe, la ligne `profils`
@@ -113,21 +124,25 @@ clairement identifiee comme telle.
 - **Ecrit** : une ligne `looks` dont les pieces referencent des `vetements` existants.
 - **Point critique** : ne **jamais** inventer une piece absente de la garde-robe en la presentant
   comme possedee. C'est la seule facon de perdre la confiance en une phrase.
-- **Piege** : la garde-robe est injecte dans le prompt systeme a chaque tour, pas dans
-  l'historique. Sinon Mira raisonne sur la garde-robe tel qu'il etait dix messages plus tot.
+- **Piege** : la garde-robe est injectee dans le prompt systeme a chaque tour, pas dans
+  l'historique. Sinon Mira raisonne sur la garde-robe telle qu'elle etait dix messages plus
+  tot.
 
 ### CU-07 — Retrouver ses looks
 
-Un onglet « Mes looks » liste les tenues enregistrees, la plus recente en premier. Ines peut
-en rouvrir une et relancer une conversation a partir d'elle.
+Les looks ne sont pas un onglet a eux seuls : ils occupent le bas de **« Mon style »**
+(`/style`), sous la fiche de profil, la plus recente en premier et datee. La navigation
+compte trois espaces — Mira, Ma garde-robe, Mon style — et une quatrieme entree aurait
+eloigne du seul ecran qui compte.
 
-- **Ecrit** : rien. Lecture seule.
+- **Ecrit** : rien. Lecture seule, par un composant serveur qui interroge Supabase
+  directement — pas de route `/api/looks` que personne n'appellerait.
 - **Point critique** : c'est l'ecran qui prouve que la session a une memoire. Il doit etre
-  atteignable en un geste depuis le chat.
+  atteignable en un geste depuis le chat, et il l'est : « Mon style » est dans l'en-tete.
 
 ### CU-08 — Revenir plus tard
 
-Ines rouvre le lien le lendemain. Le cookie la retrouve : son profil, son garde-robe et ses
+Ines rouvre le lien le lendemain. Le cookie la retrouve : son profil, sa garde-robe et ses
 looks sont la.
 
 - **Ecrit** : `sessions.dernier_acces_le`.
@@ -142,8 +157,8 @@ looks sont la.
 
 | Etape | Ce qui existe en base | Ce que voit Ines |
 |---|---|---|
-| Session creee | `sessions` | L'accueil, puis le profil express |
-| Profil rempli ou passe | `profils` ou rien | Le chat, vide, avec une amorce de Mira |
+| Accueil ouvert | rien | Mira dit bonjour, quatre amorces, un bouton |
+| Premier appel de route | `sessions` | Rien de visible : le cookie se pose en silence |
 | Premier message | `conversations`, `messages` | Sa bulle, puis la reponse en streaming |
 | Cadrage | `messages` | Une ou deux questions de Mira |
 | Proposition | `looks`, `messages` | La carte de tenue et les reponses rapides |
@@ -164,8 +179,11 @@ n'existe, et aucun bouton ne doit les suggerer.
 
 - **Le nombre de reponses rapides sous la carte.** Quatre est la valeur retenue ; a
   reevaluer au J3 sur un vrai telephone, ou elles peuvent occuper la moitie de l'ecran.
-- **Le titre des conversations.** Genere par le modele ou derive du premier message ? La
-  seconde option est gratuite et suffit tant qu'il n'y a qu'une poignee de conversations.
-  A trancher au J3.
-- **La suppression d'un vetement mal deduit.** Prevue dans la garde-robe ; reste a decider si
-  Mira en est informee dans le tour suivant, ou si la disparition silencieuse suffit.
+- ~~**Le titre des conversations.**~~ **Tranche** : derive du premier message, ses soixante
+  premiers caracteres (`api/chat/route.ts:37`). Gratuit, et suffisant tant qu'il n'y a
+  qu'une poignee de conversations.
+- ~~**La suppression d'un vetement mal deduit.**~~ **Tranche** : la disparition est
+  silencieuse. `DELETE /api/vetements` retire la ligne, l'interface l'enleve de facon
+  optimiste et la remet si le serveur refuse. Mira n'en est pas informee dans le tour
+  suivant — elle n'en a pas besoin, la garde-robe lui est reinjectee entiere a chaque tour
+  (CU-06), donc la piece a simplement cesse d'exister pour elle.
